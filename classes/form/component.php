@@ -45,6 +45,10 @@ class component extends moodleform {
         $mform->addElement('advcheckbox', 'fieldnames', 'Field Names');
         $mform->setType('fieldnames', PARAM_BOOL);
 
+        $mform->addElement('textarea', 'exclude', get_string('excludetables', 'tool_erdiagram'), ['rows' => 3, 'cols' => 40]);
+        $mform->setType('exclude', PARAM_TEXT);
+        $mform->addHelpButton('exclude', 'excludetables', 'tool_erdiagram');
+
         // Unnamed so the button is not included in the GET url.
         $submit = $mform->addElement('submit', 'submitbutton', get_string('submit'));
         $submit->updateAttributes(['name' => '']);

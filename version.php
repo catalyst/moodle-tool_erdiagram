@@ -28,7 +28,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'tool_erdiagram';
 $plugin->release = 2023101300;
-$plugin->version = 2023101300;
+$plugin->version = 2023101302;
 $plugin->requires = 2022041904; // Requires 4.0.
 $plugin->maturity = MATURITY_ALPHA;
 $plugin->supported = [400, 401];

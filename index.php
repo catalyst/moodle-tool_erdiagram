@@ -36,10 +36,11 @@ echo $OUTPUT->header();
 
 $pluginfolder = optional_param('pluginfolder', '', PARAM_TEXT);
 $fieldnames = optional_param('fieldnames', 0, PARAM_BOOL);
+$exclude = optional_param('exclude', '', PARAM_TEXT);
 
 $mform = new tool_erdiagram\form\component(new moodle_url('/admin/tool/erdiagram/'), null, 'get');
 if ($pluginfolder !== '') {
-    $mform->set_data(['pluginfolder' => $pluginfolder, 'fieldnames' => $fieldnames]);
+    $mform->set_data(['pluginfolder' => $pluginfolder, 'fieldnames' => $fieldnames, 'exclude' => $exclude]);
 }
 $mform->display();
 
@@ -47,6 +48,7 @@ if ($pluginfolder > '') {
     $installxml = "$CFG->dirroot/$pluginfolder/db/install.xml";
     if (file_exists($installxml)) {
         $options['fieldnames'] = $fieldnames;
+        $options['exclude'] = $exclude;
         $diagram = new tool_erdiagram\diagram();
         $output = $diagram->process_file($installxml, $pluginfolder, $options);
 

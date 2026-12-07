@@ -25,6 +25,9 @@ namespace tool_erdiagram;
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class diagram {
+    /** @var string[] Table name searches to exclude. */
+    private $excludes = [];
+
 
 
     /**
@@ -37,6 +40,7 @@ class diagram {
      * @return string $output //mermaid markdown @TODO change variable name
      */
     public function process_file (string $installxml, string $path, array $options) {
+        $this->excludes = array_filter(array_map('trim', preg_split('/[,\r\n]+/', $options['exclude'] ?? '')), 'strlen');
 
         // TODO need to properly map from a path to a component.
         // This only works for /mod/foobar/ but not other plugin types.
@@ -73,7 +77,7 @@ EOF;
         $xmldbfile->loadXMLStructure();
 
         $xmldbstructure = $xmldbfile->getStructure();
-        $tables = $xmldbstructure->getTables();
+        $tables = array_filter($xmldbstructure->getTables(), fn($table) => !$this->is_excluded($table->getName()));
 
         $tablelinks = []; // Which fields in tables have explicit references?
         $externaltables = [];
@@ -143,6 +147,9 @@ EOF;
             $foreignkeys = $this->get_foreign_keys($table);
             foreach ($foreignkeys as $fkey) {
                 $reftable = $fkey->getReftable();
+                if ($this->is_excluded($reftable)) {
+                    continue;
+                }
                 $fields = $fkey->getFields();
                 $reffields = $fkey->getReffields();
                 if (!empty($reffields) && count($reffields) > 0) {
@@ -273,6 +280,24 @@ EOF;
 
         $output .= "}\n";
         return $output;
+    }
+
+    /**
+     * Whether a table name contains any of the configured exclusion searches.
+     *
+     * @param string $tablename
+     * @return bool
+     */
+    private function is_excluded(?string $tablename): bool {
+        if ($tablename === null) {
+            return false;
+        }
+        foreach ($this->excludes as $search) {
+            if (stripos($tablename, $search) !== false) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
