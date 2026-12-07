@@ -162,7 +162,7 @@ EOF;
                 $fieldname = $field->getName();
                 $reftable = '';
 
-                if (in_array("$tablename:{$fields[0]}", $tablelinks)) {
+                if (in_array("$tablename:$fieldname", $tablelinks)) {
                     // This column has an explicit reference already.
                     continue;
                 }
