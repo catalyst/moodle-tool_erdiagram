@@ -34,27 +34,30 @@ $PAGE->set_url('/admin/tool/erdiagram');
 
 echo $OUTPUT->header();
 
-$mform = new tool_erdiagram\form\component(new moodle_url('/admin/tool/erdiagram/'));
+$pluginfolder = optional_param('pluginfolder', '', PARAM_TEXT);
+$fieldnames = optional_param('fieldnames', 0, PARAM_BOOL);
+
+$mform = new tool_erdiagram\form\component(new moodle_url('/admin/tool/erdiagram/'), null, 'get');
+if ($pluginfolder !== '') {
+    $mform->set_data(['pluginfolder' => $pluginfolder, 'fieldnames' => $fieldnames]);
+}
 $mform->display();
 
-if ($data = $mform->get_data()) {
-    $pluginfolder = $data->pluginfolder ?? '';
-    if (isset($data->submitbutton) && $pluginfolder > '') {
-        $installxml = "$CFG->dirroot/$pluginfolder/db/install.xml";
-        if (file_exists($installxml)) {
-            $options['fieldnames'] = $data->fieldnames;
-            $diagram = new tool_erdiagram\diagram();
-            $output = $diagram->process_file($installxml, $pluginfolder, $options);
+if ($pluginfolder > '') {
+    $installxml = "$CFG->dirroot/$pluginfolder/db/install.xml";
+    if (file_exists($installxml)) {
+        $options['fieldnames'] = $fieldnames;
+        $diagram = new tool_erdiagram\diagram();
+        $output = $diagram->process_file($installxml, $pluginfolder, $options);
 
-            $data = new stdClass();
-            $data->source = $output;
-            $data->html = tool_erdiagram\dot::generate($output);
-            echo $OUTPUT->render_from_template('tool_erdiagram/tabs', $data);
+        $data = new stdClass();
+        $data->source = $output;
+        $data->html = tool_erdiagram\dot::generate($output);
+        echo $OUTPUT->render_from_template('tool_erdiagram/tabs', $data);
 
-        } else {
-            $msg = 'File not found';
-            \core\notification::add($msg, \core\notification::WARNING);
-        }
+    } else {
+        $msg = 'File not found';
+        \core\notification::add($msg, \core\notification::WARNING);
     }
 }
 

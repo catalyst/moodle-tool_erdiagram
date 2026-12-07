@@ -45,7 +45,17 @@ class component extends moodleform {
         $mform->addElement('advcheckbox', 'fieldnames', 'Field Names');
         $mform->setType('fieldnames', PARAM_BOOL);
 
-        $mform->addElement('submit', 'submitbutton', get_string('submit'));
+        // Unnamed so the button is not included in the GET url.
+        $submit = $mform->addElement('submit', 'submitbutton', get_string('submit'));
+        $submit->updateAttributes(['name' => '']);
+    }
+
+    /**
+     * Remove the sesskey and submission marker so the GET url is bookmarkable.
+     */
+    public function after_definition() {
+        $this->_form->removeElement('sesskey');
+        $this->_form->removeElement('_qf__' . $this->_formname);
     }
 
 }
