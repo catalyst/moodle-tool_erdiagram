@@ -89,14 +89,35 @@ EOF;
 
             // Chunk for each table.
             $fields = '';
+            $primaryfields = [];
+            $uniquefields = [];
+            foreach ($table->getKeys() as $key) {
+                if ($key->getName() === 'primary') {
+                    $primaryfields = array_merge($primaryfields, $key->getFields());
+                } else if ($key->getType() == XMLDB_KEY_UNIQUE) {
+                    $uniquefields = array_merge($uniquefields, $key->getFields());
+                }
+            }
+            foreach ($table->getIndexes() as $index) {
+                if ($index->getUnique()) {
+                    $uniquefields = array_merge($uniquefields, $index->getFields());
+                }
+            }
             foreach ($table->getFields() as $field) {
                 if ($options['fieldnames']) {
                     $fieldtype = $this->get_field_type($field->getType());
                     $fieldname = $field->getName();
+                    $namebg = '';
+                    if (in_array($fieldname, $primaryfields)) {
+                        $namebg = 'bgcolor="#d6ebff" ';
+                    } else if (in_array($fieldname, $uniquefields)) {
+                        $namebg = 'bgcolor="#fff8cc" ';
+                    }
                     $fields .=
-                        sprintf("            <tr><td %-30s align=\"left\">%-10s<td %-31s align=\"left\">%-26s</tr>\n",
+                        sprintf("            <tr><td %-30s align=\"left\">%-10s<td %s%-31s align=\"left\">%-26s</tr>\n",
                         "port=\"in$fieldname\"",
                         $fieldtype . '</td>',
+                        $namebg,
                         "port=\"out$fieldname\"",
                         $fieldname . '</td>');
 
