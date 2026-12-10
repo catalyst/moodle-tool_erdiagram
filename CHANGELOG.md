@@ -2,6 +2,10 @@
 
 ## [2026121006] - 2026-12-10
 
+### Removed
+
+- Remove the Diagram and Source tabs around the diagram, and the template that rendered them.
+
 ### Added
 
 - Add Subsystems and Plugins pages, with tabs and an admin menu category, listing core tables by owning subsystem and core plugins by type, each linking to its diagram.

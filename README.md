@@ -35,8 +35,6 @@ switches to the subsystem that owns it. Clicking a subsystem title shows the who
 Relationships come from the foreign keys in the XMLDB files. Id columns with no foreign key, such as `userid` or
 `useridfrom`, are linked to the table they most likely refer to.
 
-The **Source** tab shows the Graphviz DOT source of the diagram.
-
 ### Subsystems
 
 Lists the core tables by the core subsystem that owns them. Tables are matched to a subsystem by name, so `message_*`
