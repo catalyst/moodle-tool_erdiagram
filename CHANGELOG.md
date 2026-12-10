@@ -6,7 +6,7 @@
 
 - Add a page listing core tables by the subsystem that owns them, with any left over.
 - Improve implied link detection for qualified id columns such as useridfrom, and link to core tables outside the diagram.
-- Assign tables with a plural subsystem name, such as messages, to that subsystem.
+- Assign tables with a plural subsystem name, such as messages, and tables named with the singular of a plural subsystem, such as grade_items for grades, to that subsystem.
 - Draw tables linked to a focus or subsystem in the cluster of the subsystem that owns them, with their fields only if in a selected subsystem or folder.
 - Add a table names field to focus on tables and the tables they link to or from, and make table names in the diagram click to focus or unfocus, switching to the subsystem that owns the table, and make subsystem titles link to the whole subsystem.
 - Allow several subsystems, one per line, in the diagram form, each drawn in its own coloured group.
