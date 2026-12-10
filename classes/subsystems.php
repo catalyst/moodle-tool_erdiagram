@@ -27,10 +27,26 @@ class subsystems {
     /** @var string Key used for core tables that no subsystem claims. */
     public const LEFTOVERS = '_leftovers';
 
+    /** @var string[] Table name prefix => subsystem, for tables whose names don't follow the subsystem name. */
+    private const ALIASES = [
+        'course_completion' => 'completion',
+        'course_completions' => 'completion',
+        'course_modules_completion' => 'completion',
+        'event' => 'calendar',
+        'groupings' => 'group',
+        'infected_files' => 'antivirus',
+        'messageinbound' => 'message',
+        'notifications' => 'message',
+        'post' => 'blog',
+        'scale' => 'grades',
+        'user_private_key' => 'userkey',
+    ];
+
     /**
      * Get the core tables grouped by subsystem.
      *
-     * @return string[][] Sorted subsystem => sorted table names, with the unclaimed tables last under LEFTOVERS.
+     * @return string[][] Sorted subsystem => sorted table names, empty for a subsystem without tables,
+     *      with the unclaimed tables last under LEFTOVERS.
      */
     public static function get_tables(): array {
         global $CFG;
@@ -44,17 +60,23 @@ class subsystems {
         $subsystems = array_keys(array_filter(\core_component::get_core_subsystems()));
         usort($subsystems, fn($a, $b) => strlen($b) <=> strlen($a));
 
-        $mapped = [];
+        $mapped = array_fill_keys($subsystems, []);
         $leftovers = [];
         foreach ($tables as $tablename) {
             $owner = null;
-            foreach ($subsystems as $subsystem) {
+            foreach (self::ALIASES as $prefix => $subsystem) {
+                if ($tablename === $prefix || strpos($tablename, $prefix . '_') === 0) {
+                    $owner = $subsystem;
+                }
+            }
+            foreach ($owner !== null ? [] : $subsystems as $subsystem) {
                 // A subsystem name may be plural while its tables use the singular, e.g. 'grades' and 'grade_items'.
                 $singular = substr($subsystem, -1) === 's' ? substr($subsystem, 0, -1) : $subsystem;
                 if (
                     in_array($tablename, [$subsystem, $subsystem . 's', $singular])
                     || strpos($tablename, $subsystem . '_') === 0
                     || strpos($tablename, $singular . '_') === 0
+                    || strpos($tablename, $subsystem . 's_') === 0
                 ) {
                     $owner = $subsystem;
                     break;
