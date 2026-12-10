@@ -220,7 +220,11 @@ EOF;
 
                 if ($reftable) {
                     $style = 'label="implied", style="dashed", color="#666666" fontsize=9';
-                    $output .= "    $tablename:out$fieldname -> $reftable:inid[$style];\n";
+                    if ($options['fieldnames']) {
+                        $output .= "    $tablename:out$fieldname -> $reftable:inid[$style];\n";
+                    } else {
+                        $output .= "    $tablename -> {$reftable}[$style];\n";
+                    }
                 }
             }
         }
