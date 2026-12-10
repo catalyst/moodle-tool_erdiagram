@@ -79,6 +79,17 @@ final class diagram_test extends \advanced_testcase {
     }
 
     /**
+     * Qualified id columns are implied links to core tables outside the diagram.
+     */
+    public function test_process_file_implied_links(): void {
+        global $CFG;
+        $options = ['fieldnames' => true, 'exclude' => '', 'tables' => ['message']];
+        $output = (new diagram())->process_file($CFG->dirroot . '/lib/db/install.xml', '', $options);
+        $this->assertStringContainsString('message:outuseridfrom -> user[', $output);
+        $this->assertStringContainsString('message:outuseridto -> user[', $output);
+    }
+
+    /**
      * Every core table is assigned to exactly one group.
      */
     public function test_subsystems_get_tables(): void {

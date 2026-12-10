@@ -5,6 +5,7 @@
 ### Added
 
 - Add a page listing core tables by the subsystem that owns them, with any left over.
+- Improve implied link detection for qualified id columns such as useridfrom, and link to core tables outside the diagram.
 - Add a subsystem field to the diagram form, accept an empty plugin folder, and link subsystems in the browser to their diagram.
 - Add tabs to switch between the diagram and subsystem browser pages.
 - Add an ER Diagrams category to the development admin menu containing the diagram and subsystem browser pages.
