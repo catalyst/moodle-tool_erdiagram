@@ -44,6 +44,10 @@ class component extends moodleform {
         $mform->addHelpButton('subsystem', 'subsystem', 'tool_erdiagram');
         $mform->setType('subsystem', PARAM_TEXT);
 
+        $mform->addElement('textarea', 'tablenames', get_string('tablenames', 'tool_erdiagram'), ['rows' => 2, 'cols' => 40]);
+        $mform->addHelpButton('tablenames', 'tablenames', 'tool_erdiagram');
+        $mform->setType('tablenames', PARAM_TEXT);
+
         $mform->addElement('advcheckbox', 'fieldnames', 'Field Names');
         $mform->setType('fieldnames', PARAM_BOOL);
 

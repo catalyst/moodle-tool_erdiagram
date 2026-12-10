@@ -111,6 +111,71 @@ final class diagram_test extends \advanced_testcase {
     }
 
     /**
+     * Table names link to a focus url, and tables outside the file are reported as such.
+     */
+    public function test_process_file_focus_links(): void {
+        global $CFG;
+        $options = [
+            'fieldnames' => false,
+            'exclude' => '',
+            'tables' => ['message'],
+            'focusurl' => fn(string $table, bool $infile) => "http://example.com/?t=$table&in=" . (int) $infile,
+        ];
+        $output = (new diagram())->process_file($CFG->dirroot . '/lib/db/install.xml', '', $options);
+        $this->assertStringContainsString('href="http://example.com/?t=message&amp;in=1"', $output);
+        $this->assertStringContainsString('href="http://example.com/?t=user&amp;in=1"', $output);
+    }
+
+    /**
+     * Tables which link to a focused table are drawn in full.
+     */
+    public function test_process_file_focus_incoming(): void {
+        global $CFG;
+        $options = ['fieldnames' => false, 'exclude' => '', 'tables' => ['course'], 'focus' => ['course']];
+        $output = (new diagram())->process_file($CFG->dirroot . '/lib/db/install.xml', '', $options);
+        $this->assertStringContainsString('course_modules -> course', $output);
+        $this->assertStringContainsString('<td bgcolor="lightblue" colspan="2">course_modules</td>', $output);
+    }
+
+    /**
+     * Linked tables outside the component are drawn as names only.
+     */
+    public function test_process_file_focus_outside_component(): void {
+        global $CFG;
+        $options = [
+            'fieldnames' => true,
+            'exclude' => '',
+            'tables' => ['course'],
+            'focus' => ['course'],
+            'component' => ['course', 'course_modules'],
+        ];
+        $output = (new diagram())->process_file($CFG->dirroot . '/lib/db/install.xml', '', $options);
+        $this->assertStringContainsString('<td bgcolor="lightblue" colspan="2">course_modules</td>', $output);
+        $this->assertStringContainsString('<td port="enrol" bgcolor="orange" colspan="2">', $output);
+        $this->assertStringContainsString('enrol -> course', $output);
+    }
+
+    /**
+     * Tables linked to the focus go in the cluster of the subsystem owning them, not the core tables.
+     */
+    public function test_process_file_external_owner_cluster(): void {
+        global $CFG;
+        $colours = subsystems::get_colours('competency');
+        $options = [
+            'fieldnames' => false,
+            'exclude' => '',
+            'tables' => ['competency_template'],
+            'focus' => ['competency_template'],
+            'groups' => ['Subsystem: competency' => ['tables' => ['competency_template'], 'colours' => $colours]],
+            'ownerof' => fn(string $table) => str_starts_with($table, 'competency')
+                ? ['label' => 'Subsystem: competency', 'colours' => $colours] : null,
+        ];
+        $output = (new diagram())->process_file($CFG->dirroot . '/lib/db/install.xml', '', $options);
+        $this->assertMatchesRegularExpression('/cluster_component1 \{[^}]*"competency_templatecomp";/', $output);
+        $this->assertDoesNotMatchRegularExpression('/cluster_core_tables \{[^}]*competency_templatecomp/', $output);
+    }
+
+    /**
      * No two subsystems share a colour theme.
      */
     public function test_subsystem_colours_unique(): void {

@@ -38,4 +38,6 @@ $string['privacy:metadata'] = 'The DB Entity Relationship Diagrams plugin does n
 $string['subsystem'] = 'Subsystem';
 $string['subsystem_help'] = 'Only used when the plugin folder is empty. Diagrams the core tables that belong to these subsystems, one subsystem name per line, with links to tables in other subsystems. Use _leftovers for the tables not in any subsystem.';
 $string['subsystemlabel'] = 'Subsystem: {$a}';
+$string['tablenames'] = 'Table names';
+$string['tablenames_help'] = 'Only show these tables, one per line, plus the other tables they link to. Click a table name in the diagram to focus on it, and click it again to remove the focus.';
 $string['tables'] = 'Tables';
