@@ -61,6 +61,8 @@ digraph component {
     ];
     edge [
         fontname="Helvetica,Arial,sans-serif",
+        arrowhead=vee,
+        arrowsize=0.6,
         minlen=3
     ]
     graph [
