@@ -19,6 +19,10 @@ The plugin adds an **ER Diagrams** category to Site administration > Development
 
 ### Diagram
 
+Example for `mod_choice`, with its implied links to the core `course` and `user` tables:
+
+![mod_choice diagram](docs/mod_choice.png)
+
 Choose what to draw:
 
 * **Plugin** - a component name such as `mod_book`. Its `db/install.xml` is drawn in a cluster coloured for that plugin.
