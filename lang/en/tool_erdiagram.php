@@ -30,6 +30,7 @@ $string['browser'] = 'Subsystems';
 $string['diagram'] = 'Diagram';
 $string['excludetables'] = 'Exclude tables';
 $string['excludetables_help'] = 'A comma or line break separated list of searches. Any table whose name contains one of these is left out of the diagram, along with links to it.';
+$string['fieldnames'] = 'Field names';
 $string['leftovers'] = 'Left overs';
 $string['plugin'] = 'Plugin';
 $string['plugin_help'] = 'Component name of a single plugin e.g. mod_book. Leave empty to diagram a core subsystem instead.';
