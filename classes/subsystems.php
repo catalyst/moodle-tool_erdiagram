@@ -49,8 +49,13 @@ class subsystems {
         foreach ($tables as $tablename) {
             $owner = null;
             foreach ($subsystems as $subsystem) {
-                // A table named after the subsystem may be plural, e.g. 'messages' for 'message'.
-                if (in_array($tablename, [$subsystem, $subsystem . 's']) || strpos($tablename, $subsystem . '_') === 0) {
+                // A subsystem name may be plural while its tables use the singular, e.g. 'grades' and 'grade_items'.
+                $singular = substr($subsystem, -1) === 's' ? substr($subsystem, 0, -1) : $subsystem;
+                if (
+                    in_array($tablename, [$subsystem, $subsystem . 's', $singular])
+                    || strpos($tablename, $subsystem . '_') === 0
+                    || strpos($tablename, $singular . '_') === 0
+                ) {
                     $owner = $subsystem;
                     break;
                 }

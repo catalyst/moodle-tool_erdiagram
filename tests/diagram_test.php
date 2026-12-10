@@ -208,6 +208,8 @@ final class diagram_test extends \advanced_testcase {
         $this->assertContains('user_enrolments', $map['user']);
         $this->assertContains('config', $map[subsystems::LEFTOVERS]);
         $this->assertContains('messages', $map['message']);
+        $this->assertContains('grade_items', $map['grades']);
+        $this->assertContains('grading_areas', $map['grading']);
         $all = array_merge(...array_values($map));
         $this->assertSame(count($all), count(array_unique($all)));
     }
