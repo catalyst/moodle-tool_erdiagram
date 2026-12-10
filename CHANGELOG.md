@@ -6,6 +6,7 @@
 
 - Add a page listing core tables by the subsystem that owns them, with any left over.
 - Improve implied link detection for qualified id columns such as useridfrom, and link to core tables outside the diagram.
+- Assign tables with a plural subsystem name, such as messages, to that subsystem.
 - Allow several subsystems, one per line, in the diagram form, each drawn in its own coloured group.
 - Give each subsystem a colour theme used in the browser name cell and the diagram group.
 - Label the table group of a subsystem diagram with the subsystem name.
