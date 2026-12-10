@@ -220,6 +220,10 @@ final class diagram_test extends \advanced_testcase {
         $this->assertNull(subsystems::get_plugin_folder('mod_doesnotexist'));
         $this->assertNotSame(subsystems::get_component_colours('mod_book'), subsystems::get_component_colours('mod_page'));
 
+        $this->assertSame('mod_assign', subsystems::get_table_component('assign_grades'));
+        $this->assertSame('mod_assign', subsystems::get_table_component('assign'));
+        $this->assertSame('assignfeedback_editpdf', subsystems::get_table_component('assignfeedback_editpdf_quick'));
+
         $colours = subsystems::get_component_colours('mod_book');
         $diagram = new diagram();
         $output = $diagram->process_file(
@@ -229,6 +233,21 @@ final class diagram_test extends \advanced_testcase {
         );
         $this->assertStringContainsString('label="mod_book"', $output);
         $this->assertStringContainsString($colours['pastel'], $output);
+
+        // Tables of another plugin which are referred to are drawn in a cluster for that plugin.
+        $options = [
+            'fieldnames' => 0,
+            'exclude' => '',
+            'ownerof' => fn($table) => strpos($table, 'assign_') === 0
+                ? ['label' => 'mod_assign', 'colours' => subsystems::get_component_colours('mod_assign')]
+                : null,
+        ];
+        $output = $diagram->process_file(
+            __DIR__ . '/../../../../mod/assign/feedback/editpdf/db/install.xml',
+            'mod/assign/feedback/editpdf',
+            $options
+        );
+        $this->assertMatchesRegularExpression('/label="mod_assign";[^}]*"assign_grades"/s', $output);
     }
 
     /**
