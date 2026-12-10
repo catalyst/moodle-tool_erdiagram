@@ -90,6 +90,18 @@ final class diagram_test extends \advanced_testcase {
     }
 
     /**
+     * No two subsystems share a colour theme.
+     */
+    public function test_subsystem_colours_unique(): void {
+        $seen = [];
+        foreach (array_keys(subsystems::get_tables()) as $subsystem) {
+            $colours = subsystems::get_colours($subsystem);
+            $seen[$colours['strong']] = 1;
+        }
+        $this->assertCount(count(subsystems::get_tables()), $seen);
+    }
+
+    /**
      * Every core table is assigned to exactly one group.
      */
     public function test_subsystems_get_tables(): void {

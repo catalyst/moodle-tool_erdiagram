@@ -40,7 +40,10 @@ foreach (tool_erdiagram\subsystems::get_tables() as $subsystem => $names) {
     $url = new moodle_url('/admin/tool/erdiagram/', ['pluginfolder' => '', 'subsystem' => $subsystem, 'fieldnames' => 1]);
     $label = $subsystem === tool_erdiagram\subsystems::LEFTOVERS ? get_string('leftovers', 'tool_erdiagram') : $subsystem;
     $list = html_writer::alist($names, ['class' => 'tool_erdiagram-tables']);
-    $table->data[] = [html_writer::link($url, $label) . ' (' . count($names) . ')', $list];
+    $colours = tool_erdiagram\subsystems::get_colours($subsystem);
+    $cell1 = new html_table_cell(html_writer::link($url, $label) . ' (' . count($names) . ')');
+    $cell1->style = "background-color: {$colours['pastel']}; border-left: 6px solid {$colours['strong']};";
+    $table->data[] = [$cell1, $list];
 }
 
 echo $OUTPUT->header();

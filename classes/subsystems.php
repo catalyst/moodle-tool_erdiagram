@@ -68,4 +68,41 @@ class subsystems {
             return $names;
         }, $mapped);
     }
+
+    /**
+     * Colour theme of a subsystem, unique to each subsystem, based on its position in the sorted list.
+     *
+     * @param string $subsystem Subsystem name or LEFTOVERS.
+     * @return string[] Hex colours: 'strong' for borders and 'pastel' for backgrounds.
+     */
+    public static function get_colours(string $subsystem): array {
+        if ($subsystem === self::LEFTOVERS) {
+            return ['strong' => self::hsl_to_hex(0, 0, 0.45), 'pastel' => self::hsl_to_hex(0, 0, 0.94)];
+        }
+        static $order = null;
+        $order ??= array_flip(array_keys(self::get_tables()));
+        // The golden angle spreads consecutive indexes around the colour wheel, and cycling the lightness
+        // keeps hues that end up close together distinguishable. Each subsystem has its own index so none share.
+        $index = $order[$subsystem] ?? count($order);
+        $hue = (int) round(fmod($index * 137.508, 360)) % 360;
+        $lightness = [0.4, 0.3, 0.5][$index % 3];
+        return ['strong' => self::hsl_to_hex($hue, 0.65, $lightness), 'pastel' => self::hsl_to_hex($hue, 0.7, 0.93)];
+    }
+
+    /**
+     * Convert HSL to a hex colour.
+     *
+     * @param int $h Hue 0-359.
+     * @param float $s Saturation 0-1.
+     * @param float $l Lightness 0-1.
+     * @return string e.g. #aabbcc
+     */
+    private static function hsl_to_hex(int $h, float $s, float $l): string {
+        $c = (1 - abs(2 * $l - 1)) * $s;
+        $x = $c * (1 - abs(fmod($h / 60, 2) - 1));
+        $m = $l - $c / 2;
+        $sector = intdiv($h, 60);
+        [$r, $g, $b] = [[$c, $x, 0], [$x, $c, 0], [0, $c, $x], [0, $x, $c], [$x, 0, $c], [$c, 0, $x]][$sector];
+        return sprintf('#%02x%02x%02x', round(($r + $m) * 255), round(($g + $m) * 255), round(($b + $m) * 255));
+    }
 }
