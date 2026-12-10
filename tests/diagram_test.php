@@ -200,6 +200,26 @@ final class diagram_test extends \advanced_testcase {
     }
 
     /**
+     * Plugins are found by component name or folder, and the main cluster takes the given label and colours.
+     */
+    public function test_plugin_component(): void {
+        $this->assertSame('mod/book', subsystems::get_plugin_folder('mod_book'));
+        $this->assertSame('mod_book', subsystems::get_plugin_component('mod/book'));
+        $this->assertNull(subsystems::get_plugin_folder('mod_doesnotexist'));
+        $this->assertNotSame(subsystems::get_component_colours('mod_book'), subsystems::get_component_colours('mod_page'));
+
+        $colours = subsystems::get_component_colours('mod_book');
+        $diagram = new diagram();
+        $output = $diagram->process_file(
+            __DIR__ . '/../../../../mod/book/db/install.xml',
+            'mod/book',
+            ['fieldnames' => 0, 'exclude' => '', 'cluster' => ['label' => 'mod_book', 'colours' => $colours]]
+        );
+        $this->assertStringContainsString('label="mod_book"', $output);
+        $this->assertStringContainsString($colours['pastel'], $output);
+    }
+
+    /**
      * Every core table is assigned to exactly one group.
      */
     public function test_subsystems_get_tables(): void {

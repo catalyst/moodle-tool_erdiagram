@@ -35,7 +35,20 @@ $PAGE->set_url('/admin/tool/erdiagram');
 echo $OUTPUT->header();
 echo tool_erdiagram\tabs::render('diagram');
 
+$plugin = optional_param('plugin', null, PARAM_TEXT);
+// The older pluginfolder parameter is still understood.
 $pluginfolder = optional_param('pluginfolder', null, PARAM_TEXT);
+$submitted = $plugin !== null || $pluginfolder !== null;
+if ($plugin === null && $pluginfolder) {
+    $plugin = tool_erdiagram\subsystems::get_plugin_component($pluginfolder);
+}
+$plugin ??= '';
+$pluginfolder = $plugin === '' ? '' : tool_erdiagram\subsystems::get_plugin_folder($plugin);
+if ($plugin !== '' && $pluginfolder === null) {
+    \core\notification::add(get_string('pluginnotfound', 'tool_erdiagram', $plugin), \core\notification::WARNING);
+    $plugin = '';
+    $pluginfolder = '';
+}
 $subsystem = optional_param('subsystem', '', PARAM_TEXT);
 $fieldnames = optional_param('fieldnames', 0, PARAM_BOOL);
 $exclude = optional_param('exclude', '', PARAM_TEXT);
@@ -43,9 +56,9 @@ $tablenames = optional_param('tablenames', '', PARAM_TEXT);
 $focus = preg_split('/[\\s,]+/', trim($tablenames), -1, PREG_SPLIT_NO_EMPTY);
 
 $mform = new tool_erdiagram\form\component(new moodle_url('/admin/tool/erdiagram/'), null, 'get');
-if ($pluginfolder !== null) {
+if ($submitted) {
     $mform->set_data([
-        'pluginfolder' => $pluginfolder,
+        'plugin' => $plugin,
         'subsystem' => $subsystem,
         'fieldnames' => $fieldnames,
         'exclude' => $exclude,
@@ -58,12 +71,19 @@ $options = ['fieldnames' => $fieldnames, 'exclude' => $exclude];
 $installxml = null;
 // Link for a subsystem's title which shows the whole subsystem with no focus.
 $subsystemurl = fn(string $name) => (new moodle_url('/admin/tool/erdiagram/', [
-    'pluginfolder' => '', 'subsystem' => $name, 'fieldnames' => $options['fieldnames'], 'exclude' => $options['exclude'],
+    'plugin' => '', 'subsystem' => $name, 'fieldnames' => $options['fieldnames'], 'exclude' => $options['exclude'],
 ]))->out(false);
 
-if ($pluginfolder) {
+if ($plugin !== '') {
     $options['tables'] = $focus ?: null;
     $installxml = "$CFG->dirroot/$pluginfolder/db/install.xml";
+    $options['cluster'] = [
+        'label' => $plugin,
+        'colours' => tool_erdiagram\subsystems::get_component_colours($plugin),
+        'url' => (new moodle_url('/admin/tool/erdiagram/', [
+            'plugin' => $plugin, 'fieldnames' => $options['fieldnames'], 'exclude' => $options['exclude'],
+        ]))->out(false),
+    ];
 } else if (($subsystems = preg_split('/\s+/', trim($subsystem), -1, PREG_SPLIT_NO_EMPTY))) {
     // With no plugin folder the diagram covers the core tables owned by the subsystems, one per line.
     $installxml = "$CFG->dirroot/lib/db/install.xml";
@@ -140,15 +160,15 @@ if ($focus) {
 }
 
 // Clicking a table focuses on it, and clicking the focused table again clears the focus.
-$options['focusurl'] = function (string $table, bool $infile) use ($pluginfolder, $options, $focus) {
+$options['focusurl'] = function (string $table, bool $infile) use ($plugin, $options, $focus) {
     static $owners = null;
-    $params = ['pluginfolder' => $pluginfolder ?? '', 'subsystem' => '',
+    $params = ['plugin' => $plugin, 'subsystem' => '',
         'fieldnames' => $options['fieldnames'], 'exclude' => $options['exclude']];
     if (!$infile) {
         // A table from outside this file is a core table.
-        $params['pluginfolder'] = '';
+        $params['plugin'] = '';
     }
-    if ($params['pluginfolder'] === '') {
+    if ($params['plugin'] === '') {
         // Core tables are shown in the subsystem which owns them.
         if ($owners === null) {
             $owners = [];
@@ -168,7 +188,7 @@ $options['focusurl'] = function (string $table, bool $infile) use ($pluginfolder
 if ($installxml !== null) {
     if (file_exists($installxml)) {
         $diagram = new tool_erdiagram\diagram();
-        $output = $diagram->process_file($installxml, $pluginfolder ?? '', $options);
+        $output = $diagram->process_file($installxml, $pluginfolder, $options);
 
         $data = new stdClass();
         $data->source = $output;

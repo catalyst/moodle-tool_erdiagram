@@ -37,4 +37,9 @@ if ($hassiteconfig) {
         get_string('browser', 'tool_erdiagram'),
         "$CFG->wwwroot/$CFG->admin/tool/erdiagram/browser.php"
     ), 'toolerdiagram');
+    $ADMIN->add('toolerdiagramcat', new admin_externalpage(
+        'toolerdiagramplugins',
+        get_string('plugins', 'tool_erdiagram'),
+        "$CFG->wwwroot/$CFG->admin/tool/erdiagram/plugins.php"
+    ));
 }

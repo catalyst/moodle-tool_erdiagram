@@ -34,11 +34,11 @@ class component extends moodleform {
     protected function definition() {
         global $CFG;
         $mform = $this->_form;
-        $mform->addElement('text', 'pluginfolder', get_string('pluginfolder', 'tool_erdiagram'));
+        $mform->addElement('text', 'plugin', get_string('plugin', 'tool_erdiagram'));
 
-        $mform->setDefault('pluginfolder', 'mod/book');
-        $mform->addHelpButton('pluginfolder', 'pluginfolder', 'tool_erdiagram');
-        $mform->setType('pluginfolder', PARAM_TEXT);
+        $mform->setDefault('plugin', 'mod_book');
+        $mform->addHelpButton('plugin', 'plugin', 'tool_erdiagram');
+        $mform->setType('plugin', PARAM_TEXT);
 
         $mform->addElement('textarea', 'subsystem', get_string('subsystem', 'tool_erdiagram'), ['rows' => 2, 'cols' => 40]);
         $mform->addHelpButton('subsystem', 'subsystem', 'tool_erdiagram');

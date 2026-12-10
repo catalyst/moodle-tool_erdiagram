@@ -37,7 +37,7 @@ $table->head = [
     get_string('tables', 'tool_erdiagram'),
 ];
 foreach (tool_erdiagram\subsystems::get_tables() as $subsystem => $names) {
-    $url = new moodle_url('/admin/tool/erdiagram/', ['pluginfolder' => '', 'subsystem' => $subsystem, 'fieldnames' => 1]);
+    $url = new moodle_url('/admin/tool/erdiagram/', ['plugin' => '', 'subsystem' => $subsystem, 'fieldnames' => 1]);
     $label = $subsystem === tool_erdiagram\subsystems::LEFTOVERS ? get_string('leftovers', 'tool_erdiagram') : $subsystem;
     $list = $names ? html_writer::alist($names, ['class' => 'tool_erdiagram-tables']) : get_string('none');
     $colours = tool_erdiagram\subsystems::get_colours($subsystem);
