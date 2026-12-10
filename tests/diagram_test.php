@@ -210,6 +210,13 @@ final class diagram_test extends \advanced_testcase {
         $this->assertContains('messages', $map['message']);
         $this->assertContains('grade_items', $map['grades']);
         $this->assertContains('grading_areas', $map['grading']);
+        $this->assertContains('groups_members', $map['group']);
+        $this->assertContains('groupings_groups', $map['group']);
+        $this->assertContains('event_subscriptions', $map['calendar']);
+        $this->assertContains('events_queue', $map[subsystems::LEFTOVERS]);
+        $this->assertContains('course_modules_completion', $map['completion']);
+        $this->assertContains('course_completion_criteria', $map['completion']);
+        $this->assertContains('user_private_key', $map['userkey']);
         $all = array_merge(...array_values($map));
         $this->assertSame(count($all), count(array_unique($all)));
     }
