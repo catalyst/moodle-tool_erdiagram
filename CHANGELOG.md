@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026121004] - 2026-12-10
+
+### Changed
+
+- Use smaller open arrowheads so converging edges read as one.
+
 ## [2026121003] - 2026-12-10
 
 ### Changed
