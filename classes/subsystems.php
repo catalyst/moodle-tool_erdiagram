@@ -134,6 +134,34 @@ class subsystems {
     }
 
     /**
+     * The plugin whose tables a table name belongs to, found from the table name prefixes.
+     *
+     * Modules omit their type, so 'assign_grades' belongs to 'mod_assign', while other plugins use the full
+     * component name, such as 'assignfeedback_editpdf_quick' for 'assignfeedback_editpdf'.
+     *
+     * @param string $table Table name.
+     * @return string|null Component name, or null if no plugin matches.
+     */
+    public static function get_table_component(string $table): ?string {
+        static $prefixes = null;
+        if ($prefixes === null) {
+            $prefixes = [];
+            foreach (\core_component::get_plugin_types() as $type => $unused) {
+                foreach (array_keys(\core_component::get_plugin_list($type)) as $name) {
+                    $prefixes[($type === 'mod' ? $name : $type . '_' . $name) . '_'] = $type . '_' . $name;
+                }
+            }
+            uksort($prefixes, fn($a, $b) => strlen($b) <=> strlen($a));
+        }
+        foreach ($prefixes as $prefix => $component) {
+            if (strpos($table, $prefix) === 0 || $table . '_' === $prefix) {
+                return $component;
+            }
+        }
+        return null;
+    }
+
+    /**
      * The folder of a plugin relative to the Moodle root.
      *
      * @param string $component Frankenstyle component name, e.g. 'mod_book'.

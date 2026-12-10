@@ -5,6 +5,7 @@
 ### Changed
 
 - Improve implied link detection to find plural tables and tables in the same namespace, such as course_categories for the category column of course_request.
+- Draw tables of other plugins that a plugin diagram refers to in a cluster for that plugin, such as mod_assign for assign_grades.
 
 ## [2026121007] - 2026-12-11
 

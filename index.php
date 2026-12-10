@@ -84,6 +84,21 @@ if ($plugin !== '') {
             'plugin' => $plugin, 'fieldnames' => $options['fieldnames'], 'exclude' => $options['exclude'],
         ]))->out(false),
     ];
+    // Tables of other plugins, such as one this plugin refers to, are drawn in a cluster for that plugin.
+    $coretables = array_merge(...array_values(tool_erdiagram\subsystems::get_tables()));
+    $options['ownerof'] = function (string $table) use ($plugin, $coretables, $options) {
+        $owner = in_array($table, $coretables) ? null : tool_erdiagram\subsystems::get_table_component($table);
+        if ($owner === null || $owner === $plugin) {
+            return null;
+        }
+        return [
+            'label' => $owner,
+            'colours' => tool_erdiagram\subsystems::get_component_colours($owner),
+            'url' => (new moodle_url('/admin/tool/erdiagram/', [
+                'plugin' => $owner, 'fieldnames' => $options['fieldnames'], 'exclude' => $options['exclude'],
+            ]))->out(false),
+        ];
+    };
 } else if (($subsystems = preg_split('/\s+/', trim($subsystem), -1, PREG_SPLIT_NO_EMPTY))) {
     // With no plugin folder the diagram covers the core tables owned by the subsystems, one per line.
     $installxml = "$CFG->dirroot/lib/db/install.xml";
