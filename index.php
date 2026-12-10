@@ -50,7 +50,7 @@ if ($plugin !== '' && $pluginfolder === null) {
     $pluginfolder = '';
 }
 $subsystem = optional_param('subsystem', '', PARAM_TEXT);
-$fieldnames = optional_param('fieldnames', 0, PARAM_BOOL);
+$fieldnames = optional_param('fieldnames', 1, PARAM_BOOL);
 $exclude = optional_param('exclude', '', PARAM_TEXT);
 $tablenames = optional_param('tablenames', '', PARAM_TEXT);
 $focus = preg_split('/[\\s,]+/', trim($tablenames), -1, PREG_SPLIT_NO_EMPTY);
