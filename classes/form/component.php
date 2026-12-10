@@ -19,10 +19,9 @@ namespace tool_erdiagram\form;
 use moodleform;
 
 /**
- * Plugin strings are defined here.
+ * Form to choose what to diagram.
  *
  * @package     tool_erdiagram
- * @category    string
  * @author      Marcus Green
  * @copyright   Catalyst IT 2023
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -48,7 +47,7 @@ class component extends moodleform {
         $mform->addHelpButton('tablenames', 'tablenames', 'tool_erdiagram');
         $mform->setType('tablenames', PARAM_TEXT);
 
-        $mform->addElement('advcheckbox', 'fieldnames', 'Field Names');
+        $mform->addElement('advcheckbox', 'fieldnames', get_string('fieldnames', 'tool_erdiagram'));
         $mform->setType('fieldnames', PARAM_BOOL);
         $mform->setDefault('fieldnames', 1);
 

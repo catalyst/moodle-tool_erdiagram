@@ -15,10 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Plugin strings are defined here.
+ * Version details.
  *
  * @package     tool_erdiagram
- * @category    string
  * @author      Marcus Green
  * @copyright   Catalyst IT 2023
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -27,8 +26,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'tool_erdiagram';
-$plugin->release = 2026121009;
-$plugin->version = 2026121009;
+$plugin->release = 2026121010;
+$plugin->version = 2026121010;
 $plugin->requires = 2024100700; // Requires 4.5.
 $plugin->maturity = MATURITY_STABLE;
 $plugin->supported = [405, 503];

@@ -28,25 +28,22 @@ class diagram {
     /** @var string[] Table name searches to exclude. */
     private $excludes = [];
 
-
-
     /**
-     * Extract data from the xml file and convert it to
-     * mermaid er diagram markdown.
-     * https://mermaid.js.org/config/Tutorials.html
+     * Convert the tables in an install.xml file to a Graphviz DOT diagram.
      *
-     * @param  string $installxml //path to dbmxl file i.e. mod/label/db/install.xml
-     * @param  array $options //fieldnames, exclude and optional tables, focus, ownerof, component, focusurl, groups, cluster
-     * @return string $output //mermaid markdown @TODO change variable name
+     * @param string $installxml Path to the xmldb file, i.e. mod/label/db/install.xml
+     * @param string $path Folder of the plugin relative to the Moodle root, i.e. mod/label, or empty for core.
+     * @param array $options fieldnames, exclude and optionally tables, focus, ownerof, component, focusurl, groups, cluster
+     * @return string The DOT source.
      */
     public function process_file(string $installxml, string $path, array $options) {
         $this->excludes = array_filter(array_map('trim', preg_split('/[,\r\n]+/', $options['exclude'] ?? '')), 'strlen');
 
-        // TODO need to properly map from a path to a component.
-        // This only works for /mod/foobar/ but not other plugin types.
+        // Tables of a module are prefixed with its name, those of other plugins with the whole component name.
         $prefix = '';
-        if (substr($path, 0, 4) === 'mod/') {
-            $prefix = substr($path, 4) . '_';
+        $component = $path === '' ? null : subsystems::get_plugin_component($path);
+        if ($component !== null) {
+            $prefix = (strpos($component, 'mod_') === 0 ? substr($component, 4) : $component) . '_';
         }
 
         $output = <<<EOF
@@ -191,7 +188,7 @@ EOF;
                         );
                 }
             }
-             $output .= <<<EOF
+            $output .= <<<EOF
 
     $tablename [
         shape=none,

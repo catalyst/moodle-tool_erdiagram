@@ -38,7 +38,7 @@ class dot {
      * @author     Kevin Pham <kevinpham@catalyst-au.net>
      */
     public static function generate(string $dotscript, ?string $type = 'svg') {
-        global $CFG, $OUTPUT;
+        global $CFG;
 
         $descriptorspec = [
             // The stdin is a pipe that the child will read from.
@@ -66,8 +66,11 @@ class dot {
             $output = stream_get_contents($stdout);
 
             $err = stream_get_contents($stderr);
+            fclose($stderr);
+            fclose($stdout);
+            proc_close($process);
             if (!empty($err)) {
-                $error = "failed to execute cmd: \"$cmd\". stderr: `$err`<br><pre>";
+                $error = "failed to execute cmd: \"$cmd\". stderr: <code>" . s($err) . "</code><br><pre>";
                 $lines = explode("\n", $dotscript);
                 for ($c = 0; $c < count($lines); $c++) {
                     $error .= sprintf('%3d', $c + 1) . ' ' . s($lines[$c]) . "\n";
@@ -76,9 +79,6 @@ class dot {
                 return $error;
             }
 
-            fclose($stderr);
-            fclose($stdout);
-            proc_close($process);
             return $output;
         }
 
