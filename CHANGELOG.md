@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026121002] - 2026-12-10
+
+### Fixed
+
+- Fix `dot` failing on implied links when field names are hidden.
+
 ## [2026121001] - 2026-12-10
 
 ### Added

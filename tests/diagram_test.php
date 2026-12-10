@@ -57,6 +57,17 @@ final class diagram_test extends \advanced_testcase {
     }
 
     /**
+     * Implied links must not reference ports when field rows are omitted.
+     */
+    public function test_process_file_without_fieldnames_has_no_ports(): void {
+        global $CFG;
+        $options = ['fieldnames' => false, 'exclude' => ''];
+        $output = (new diagram())->process_file($CFG->dirroot . '/mod/book/db/install.xml', 'mod/book', $options);
+        $this->assertStringContainsString('book_chapters -> book[', $output);
+        $this->assertDoesNotMatchRegularExpression('/:(in|out)\w+/', $output);
+    }
+
+    /**
      * Excluded tables are not drawn.
      */
     public function test_process_file_exclude(): void {
