@@ -90,6 +90,18 @@ final class diagram_test extends \advanced_testcase {
     }
 
     /**
+     * Plural tables in the namespace of the table are implied links, but flags with a table's name are not.
+     */
+    public function test_process_file_implied_namespace_links(): void {
+        global $CFG;
+        $options = ['fieldnames' => true, 'exclude' => '', 'tables' => ['course_request', 'course_modules']];
+        $output = (new diagram())->process_file($CFG->dirroot . '/lib/db/install.xml', '', $options);
+        $this->assertStringContainsString('course_request:outcategory -> course_categories[', $output);
+        $this->assertStringContainsString('course_modules:outsection -> course_sections[', $output);
+        $this->assertStringNotContainsString('course_modules:outcompletion ->', $output);
+    }
+
+    /**
      * Each group is drawn in its own cluster with its own colours.
      */
     public function test_process_file_groups(): void {

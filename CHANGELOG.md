@@ -1,5 +1,17 @@
 # Changelog
 
+## [2026121008] - 2026-12-11
+
+### Changed
+
+- Improve implied link detection to find plural tables and tables in the same namespace, such as course_categories for the category column of course_request.
+
+## [2026121007] - 2026-12-11
+
+### Changed
+
+- Add a screenshot to the README.
+
 ## [2026121006] - 2026-12-10
 
 ### Removed

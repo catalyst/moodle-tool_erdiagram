@@ -43,7 +43,9 @@ Relationships come from the foreign keys in the XMLDB files. Id columns with no 
 
 Lists the core tables by the core subsystem that owns them. Tables are matched to a subsystem by name, so `message_*`
 belongs to `message`, with a few exceptions and plural forms such as `grade_*` for `grades`. Tables that match no
-subsystem are listed as left overs. Each subsystem links to its diagram.
+subsystem are listed as left overs. Each subsystem links to its diagram, for example `h5p`:
+
+![h5p subsystem diagram](docs/subsystem_h5p.png)
 
 ### Plugins
 
