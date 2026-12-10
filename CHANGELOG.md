@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026121005] - 2026-12-10
+
+### Fixed
+
+- Fix the README CI badge showing "no status" by using the workflow file badge URL.
+
 ## [2026121004] - 2026-12-10
 
 ### Changed

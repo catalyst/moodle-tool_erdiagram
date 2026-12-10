@@ -1,5 +1,5 @@
 <a href="https://github.com/catalyst/moodle-tool_erdiagram/actions/workflows/ci.yml?query=branch%3AMOODLE_405_STABLE">
-<img src="https://github.com/catalyst/moodle-tool_erdiagram/workflows/ci/badge.svg?branch=MOODLE_405_STABLE">
+<img src="https://github.com/catalyst/moodle-tool_erdiagram/actions/workflows/ci.yml/badge.svg?branch=MOODLE_405_STABLE">
 </a>
 
 ### Moodle ER Diagram Generator
