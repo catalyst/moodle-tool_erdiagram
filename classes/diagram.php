@@ -36,7 +36,7 @@ class diagram {
      * https://mermaid.js.org/config/Tutorials.html
      *
      * @param  string $installxml //path to dbmxl file i.e. mod/label/db/install.xml
-     * @param  array $options //options: fieldnames, exclude, optional tables and groups (label => tables, colours)
+     * @param  array $options //options: fieldnames, exclude, optional tables, focus, groups (label => tables, colours) and focusurl
      * @return string $output //mermaid markdown @TODO change variable name
      */
     public function process_file(string $installxml, string $path, array $options) {
@@ -79,7 +79,22 @@ EOF;
         $xmldbfile->loadXMLStructure();
 
         $xmldbstructure = $xmldbfile->getStructure();
+        $focus = $options['focus'] ?? [];
+        $knowntables = array_flip(array_merge(
+            array_map(fn($table) => $table->getName(), $xmldbstructure->getTables()),
+            $this->get_core_tablenames()
+        ));
         $only = $options['tables'] ?? null;
+        if ($focus) {
+            // Show the focused tables with the tables which link to them or which they link to.
+            $linked = $this->get_linked_tables($xmldbstructure, $focus, $prefix, $knowntables);
+            if (isset($options['component'])) {
+                // Linked tables outside the selected component are only drawn as names.
+                $linked = array_intersect($linked, $options['component']);
+                $linked = array_unique(array_merge($linked, $focus));
+            }
+            $only = array_unique(array_merge($only ?? [], $linked));
+        }
         $tables = array_filter($xmldbstructure->getTables(), fn($table) => !$this->is_excluded($table->getName())
             && ($only === null || in_array($table->getName(), $only)));
 
@@ -103,19 +118,32 @@ EOF;
                 $clusterof[$name] ??= count($clusters) - 1;
             }
         }
-        if ($clusterof) {
-            array_shift($clusters);
-            $clusterof = array_map(fn($index) => $index - 1, $clusterof);
-        }
-        $knowntables = array_flip(array_merge(
-            $componenttables,
-            array_map(fn($table) => $table->getName(), $xmldbstructure->getTables()),
-            $this->get_core_tablenames()
-        ));
+        // The cluster for a table, which is that of the subsystem owning it if there is one.
+        $clusterindex = function (string $table) use (&$clusters, &$clusterof, $options): int {
+            if (!isset($clusterof[$table])) {
+                $owner = isset($options['ownerof']) ? ($options['ownerof'])($table) : null;
+                if ($owner) {
+                    $found = array_search($owner['label'], array_column($clusters, 'label'));
+                    if ($found === false) {
+                        $clusters[] = [
+                            'label' => $owner['label'],
+                            'fill' => $owner['colours']['pastel'],
+                            'border' => $owner['colours']['strong'],
+                            'nodes' => '',
+                        ];
+                        $found = array_key_last($clusters);
+                    }
+                    $clusterof[$table] = $found;
+                }
+            }
+            return $clusterof[$table] ?? 0;
+        };
 
         foreach ($tables as $table) {
             $tablename = $table->getName();
-            $clusters[$clusterof[$tablename] ?? 0]['nodes'] .= "        \"$tablename\";\n";
+            $clusters[$clusterindex($tablename)]['nodes'] .= "        \"$tablename\";\n";
+            // Tables linked to the focus are drawn without their own links to other tables.
+            $peripheral = $focus && !in_array($tablename, $focus);
 
             // Chunk for each table.
             $fields = '';
@@ -164,7 +192,7 @@ EOF;
         fillcolor=white,
         label=<
         <table border="0" cellborder="1" cellspacing="0" cellpadding="2">
-            <tr><td bgcolor="lightblue" colspan="2">$tablename</td></tr>
+            <tr><td bgcolor="lightblue" colspan="2"{$this->focus_link($options, $tablename, true)}>$tablename</td></tr>
 $fields
         </table>>
     ];
@@ -174,7 +202,7 @@ EOF;
             $foreignkeys = $this->get_foreign_keys($table);
             foreach ($foreignkeys as $fkey) {
                 $reftable = $fkey->getReftable();
-                if ($this->is_excluded($reftable)) {
+                if ($this->is_excluded($reftable) || ($peripheral && !in_array($reftable, $componenttables))) {
                     continue;
                 }
                 $fields = $fkey->getFields();
@@ -223,7 +251,8 @@ EOF;
                     $reftable = $this->guess_reference($fieldname, $prefix, $knowntables);
                 }
 
-                if ($reftable === $tablename || $this->is_excluded($reftable)) {
+                $skip = $peripheral && !in_array($reftable, $componenttables);
+                if ($reftable === $tablename || $this->is_excluded($reftable) || $skip) {
                     continue;
                 }
 
@@ -242,7 +271,33 @@ EOF;
             }
         }
 
+        if ($focus) {
+            $output .= $this->get_incoming_links(
+                $xmldbstructure,
+                $focus,
+                $componenttables,
+                $prefix,
+                $knowntables,
+                $externaltables
+            );
+        }
+
+        // External tables stay in the core tables box, unless their subsystem already has a cluster in the diagram.
+        $coretables = [];
+        foreach ($externaltables as $table => $val) {
+            $owner = isset($options['ownerof']) ? ($options['ownerof'])($table) : null;
+            $found = $owner ? array_search($owner['label'], array_column($clusters, 'label')) : false;
+            if ($found === false) {
+                $coretables[$table] = 1;
+            } else {
+                $clusters[$found]['nodes'] .= "        \"$table\";\n";
+            }
+        }
+
         foreach ($clusters as $index => $cluster) {
+            if ($cluster['nodes'] === '') {
+                continue;
+            }
             $grouplabel = addslashes($cluster['label']);
             $output .= <<<EOF
 
@@ -267,6 +322,7 @@ EOF;
 EOF;
 
             foreach ($externaltables as $table => $val) {
+                $link = $this->focus_link($options, $table, (bool) $xmldbstructure->getTable($table));
                 $output .= <<<EOF
     $table [
         shape=none,
@@ -277,17 +333,18 @@ EOF;
 
         label=<
         <table border="0" cellborder="1" cellspacing="0" cellpadding="3">
-            <tr><td port="$table" bgcolor="orange" colspan="2">$table</td></tr>
+            <tr><td port="$table" bgcolor="orange" colspan="2"$link>$table</td></tr>
         </table>>
     ]
 
 EOF;
             }
             $exttables = '';
-            foreach ($externaltables as $table => $val) {
+            foreach ($coretables as $table => $val) {
                 $exttables .= "        \"$table\";\n";
             }
-            $output .= <<<EOF
+            if ($coretables) {
+                $output .= <<<EOF
     subgraph cluster_core_tables {
         label="Core tables";
         style=filled;
@@ -296,10 +353,109 @@ $exttables
     }
 
 EOF;
+            }
         }
 
         $output .= "}\n";
         return $output;
+    }
+
+    /**
+     * Attributes making a table name a link which focuses the diagram on that table.
+     *
+     * @param array $options Diagram options, 'focusurl' is a callable taking the table name and whether it is in the file.
+     * @param string $table
+     * @param bool $infile Whether the table is defined in the file being diagrammed.
+     * @return string Attributes for a td tag, or an empty string.
+     */
+    private function focus_link(array $options, string $table, bool $infile): string {
+        if (empty($options['focusurl'])) {
+            return '';
+        }
+        $url = htmlspecialchars(($options['focusurl'])($table, $infile));
+        return " href=\"$url\" tooltip=\"$table\"";
+    }
+
+    /**
+     * Edges from the tables outside the diagram which link to the focused tables, adding those tables as external tables.
+     *
+     * @param \xmldb_structure $structure
+     * @param string[] $focus The focused tables.
+     * @param string[] $componenttables Tables drawn in full.
+     * @param string $prefix Table name prefix of the plugin.
+     * @param array $knowntables Table names which can be referred to, as keys.
+     * @param array $externaltables Tables drawn as names only, added to by reference.
+     * @return string Edges in DOT format.
+     */
+    private function get_incoming_links(
+        \xmldb_structure $structure,
+        array $focus,
+        array $componenttables,
+        string $prefix,
+        array $knowntables,
+        array &$externaltables
+    ): string {
+        $output = '';
+        $implied = 'label="implied", style="dashed", color="#666666" fontsize=9';
+        foreach ($structure->getTables() as $table) {
+            $source = $table->getName();
+            if (in_array($source, $componenttables) || $this->is_excluded($source)) {
+                continue;
+            }
+            $explicit = [];
+            foreach ($this->get_foreign_keys($table) as $key) {
+                if (in_array($key->getReftable(), $focus)) {
+                    $explicit[] = $key->getFields()[0];
+                    $output .= "    $source -> {$key->getReftable()};\n";
+                    $externaltables[$source] = 1;
+                }
+            }
+            foreach ($table->getFields() as $field) {
+                if ($field->getType() != XMLDB_TYPE_INTEGER || in_array($field->getName(), $explicit)) {
+                    continue;
+                }
+                $target = $this->guess_reference($field->getName(), $prefix, $knowntables);
+                if ($target !== $source && in_array($target, $focus)) {
+                    $output .= "    $source -> $target [$implied];\n";
+                    $externaltables[$source] = 1;
+                }
+            }
+        }
+        return $output;
+    }
+
+    /**
+     * Names of the tables in a file which link to, or are linked to by, any of the given tables.
+     *
+     * @param \xmldb_structure $structure
+     * @param string[] $focus Table names.
+     * @param string $prefix Table name prefix of the plugin.
+     * @param array $knowntables Table names which can be referred to, as keys.
+     * @return string[] Table names including the given ones that are in the file.
+     */
+    private function get_linked_tables(\xmldb_structure $structure, array $focus, string $prefix, array $knowntables): array {
+        $linked = [];
+        foreach ($structure->getTables() as $table) {
+            $name = $table->getName();
+            $references = [];
+            foreach ($this->get_foreign_keys($table) as $key) {
+                $references[] = $key->getReftable();
+            }
+            foreach ($table->getFields() as $field) {
+                if ($field->getType() == XMLDB_TYPE_INTEGER) {
+                    $references[] = $this->guess_reference($field->getName(), $prefix, $knowntables);
+                }
+            }
+            if (in_array($name, $focus)) {
+                // Tables the focused table links to.
+                $linked = array_merge($linked, array_filter($references, fn($ref) => $ref !== $name));
+                $linked[] = $name;
+            } else if (array_intersect($references, $focus)) {
+                // Tables linking to the focused table.
+                $linked[] = $name;
+            }
+        }
+        return array_unique($linked);
     }
 
     /** @var string[] Column names that always refer to a particular table. */

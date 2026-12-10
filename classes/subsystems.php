@@ -85,9 +85,10 @@ class subsystems {
         // The golden angle spreads consecutive indexes around the colour wheel, and cycling the lightness
         // keeps hues that end up close together distinguishable. Each subsystem has its own index so none share.
         $index = $order[$subsystem] ?? count($order);
-        $hue = (int) round(fmod($index * 137.508, 360)) % 360;
+        // Hues 0-19 and 340-359 are avoided as saturated reds look harsh.
+        $hue = 20 + (int) round(fmod($index * 137.508, 320));
         $lightness = [0.24, 0.2, 0.28][$index % 3];
-        return ['strong' => self::hsl_to_hex($hue, 0.65, $lightness), 'pastel' => self::hsl_to_hex($hue, 0.7, 0.93)];
+        return ['strong' => self::hsl_to_hex($hue, 0.5, $lightness), 'pastel' => self::hsl_to_hex($hue, 0.55, 0.94)];
     }
 
     /**
