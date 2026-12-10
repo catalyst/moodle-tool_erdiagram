@@ -36,7 +36,7 @@ class diagram {
      * https://mermaid.js.org/config/Tutorials.html
      *
      * @param  string $installxml //path to dbmxl file i.e. mod/label/db/install.xml
-     * @param  array $options //options: fieldnames, exclude, optional tables, focus, groups (label => tables, colours) and focusurl
+     * @param  array $options //fieldnames, exclude and optional tables, focus, ownerof, component, focusurl, groups
      * @return string $output //mermaid markdown @TODO change variable name
      */
     public function process_file(string $installxml, string $path, array $options) {
@@ -105,13 +105,14 @@ EOF;
             $componenttables[] = $table->getName();
         }
         // Tables are drawn in clusters, by default a single one for the whole component.
-        $clusters = [['label' => 'Component tables', 'fill' => '#eeeeee', 'border' => '#eeeeee', 'nodes' => '']];
+        $clusters = [['label' => 'Component tables', 'fill' => '#eeeeee', 'border' => '#eeeeee', 'url' => '', 'nodes' => '']];
         $clusterof = [];
         foreach ($options['groups'] ?? [] as $label => $group) {
             $clusters[] = [
                 'label' => $label,
                 'fill' => $group['colours']['pastel'],
                 'border' => $group['colours']['strong'],
+                'url' => $group['url'] ?? '',
                 'nodes' => '',
             ];
             foreach ($group['tables'] as $name) {
@@ -129,6 +130,7 @@ EOF;
                             'label' => $owner['label'],
                             'fill' => $owner['colours']['pastel'],
                             'border' => $owner['colours']['strong'],
+                            'url' => $owner['url'] ?? '',
                             'nodes' => '',
                         ];
                         $found = array_key_last($clusters);
@@ -282,15 +284,14 @@ EOF;
             );
         }
 
-        // External tables stay in the core tables box, unless their subsystem already has a cluster in the diagram.
+        // External tables owned by a subsystem are drawn in that subsystem's cluster, the rest as core tables.
         $coretables = [];
         foreach ($externaltables as $table => $val) {
-            $owner = isset($options['ownerof']) ? ($options['ownerof'])($table) : null;
-            $found = $owner ? array_search($owner['label'], array_column($clusters, 'label')) : false;
-            if ($found === false) {
+            $index = $clusterindex($table);
+            if ($index === 0 && !isset($clusterof[$table])) {
                 $coretables[$table] = 1;
             } else {
-                $clusters[$found]['nodes'] .= "        \"$table\";\n";
+                $clusters[$index]['nodes'] .= "        \"$table\";\n";
             }
         }
 
@@ -299,6 +300,7 @@ EOF;
                 continue;
             }
             $grouplabel = addslashes($cluster['label']);
+            $clusterurl = $cluster['url'] ? 'URL="' . addslashes($cluster['url']) . "\";\n        tooltip=\"$grouplabel\";" : '';
             $output .= <<<EOF
 
     subgraph cluster_component$index {
@@ -307,6 +309,7 @@ EOF;
         fillcolor="{$cluster['fill']}";
         color="{$cluster['border']}";
         penwidth=2;
+        $clusterurl
 {$cluster['nodes']}
     }
 

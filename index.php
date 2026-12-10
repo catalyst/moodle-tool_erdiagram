@@ -56,6 +56,11 @@ $mform->display();
 
 $options = ['fieldnames' => $fieldnames, 'exclude' => $exclude];
 $installxml = null;
+// Link for a subsystem's title which shows the whole subsystem with no focus.
+$subsystemurl = fn(string $name) => (new moodle_url('/admin/tool/erdiagram/', [
+    'pluginfolder' => '', 'subsystem' => $name, 'fieldnames' => $options['fieldnames'], 'exclude' => $options['exclude'],
+]))->out(false);
+
 if ($pluginfolder) {
     $options['tables'] = $focus ?: null;
     $installxml = "$CFG->dirroot/$pluginfolder/db/install.xml";
@@ -63,19 +68,25 @@ if ($pluginfolder) {
     // With no plugin folder the diagram covers the core tables owned by the subsystems, one per line.
     $installxml = "$CFG->dirroot/lib/db/install.xml";
     $alltables = tool_erdiagram\subsystems::get_tables();
-    $options['tables'] = [];
-    $options['groups'] = [];
-    foreach ($subsystems as $name) {
-        $names = $alltables[$name] ?? [];
-        if ($focus) {
-            $names = array_values(array_intersect($names, $focus));
+    if ($focus) {
+        // Focused tables are shown wherever they are, the subsystems then only set which tables show their fields.
+        $options['tables'] = $focus;
+    } else {
+        $options['tables'] = [];
+        $options['groups'] = [];
+        foreach ($subsystems as $name) {
+            $names = $alltables[$name] ?? [];
+            if (!$names) {
+                continue;
+            }
+            $options['tables'] = array_merge($options['tables'], $names);
+            $label = get_string('subsystemlabel', 'tool_erdiagram', $name);
+            $options['groups'][$label] = [
+                'tables' => $names,
+                'colours' => tool_erdiagram\subsystems::get_colours($name),
+                'url' => $subsystemurl($name),
+            ];
         }
-        if (!$names) {
-            continue;
-        }
-        $options['tables'] = array_merge($options['tables'], $names);
-        $label = get_string('subsystemlabel', 'tool_erdiagram', $name);
-        $options['groups'][$label] = ['tables' => $names, 'colours' => tool_erdiagram\subsystems::get_colours($name)];
     }
 } else if ($focus) {
     $installxml = "$CFG->dirroot/lib/db/install.xml";
@@ -89,11 +100,11 @@ if ($installxml === "$CFG->dirroot/lib/db/install.xml") {
     foreach ($alltables as $name => $names) {
         $owners += array_fill_keys($names, $name);
     }
-    $clusterfor = function (string $name) {
+    $clusterfor = function (string $name) use ($subsystemurl) {
         $label = $name === tool_erdiagram\subsystems::LEFTOVERS
             ? get_string('leftovers', 'tool_erdiagram')
             : get_string('subsystemlabel', 'tool_erdiagram', $name);
-        return ['label' => $label, 'colours' => tool_erdiagram\subsystems::get_colours($name)];
+        return ['label' => $label, 'colours' => tool_erdiagram\subsystems::get_colours($name), 'url' => $subsystemurl($name)];
     };
     $options['ownerof'] = function (string $table) use ($owners, $clusterfor) {
         $name = $owners[$table] ?? tool_erdiagram\subsystems::LEFTOVERS;
@@ -114,6 +125,7 @@ if ($installxml === "$CFG->dirroot/lib/db/install.xml") {
                 $cluster = $clusterfor($owners[$table]);
                 $group = &$options['groups'][$cluster['label']];
                 $group['colours'] = $cluster['colours'];
+                $group['url'] = $cluster['url'];
                 $group['tables'][] = $table;
                 unset($group);
             }
@@ -128,13 +140,24 @@ if ($focus) {
 }
 
 // Clicking a table focuses on it, and clicking the focused table again clears the focus.
-$options['focusurl'] = function (string $table, bool $infile) use ($pluginfolder, $subsystem, $options, $focus) {
-    $params = ['pluginfolder' => $pluginfolder ?? '', 'subsystem' => $subsystem,
+$options['focusurl'] = function (string $table, bool $infile) use ($pluginfolder, $options, $focus) {
+    static $owners = null;
+    $params = ['pluginfolder' => $pluginfolder ?? '', 'subsystem' => '',
         'fieldnames' => $options['fieldnames'], 'exclude' => $options['exclude']];
     if (!$infile) {
         // A table from outside this file is a core table.
         $params['pluginfolder'] = '';
-        $params['subsystem'] = '';
+    }
+    if ($params['pluginfolder'] === '') {
+        // Core tables are shown in the subsystem which owns them.
+        if ($owners === null) {
+            $owners = [];
+            foreach (tool_erdiagram\subsystems::get_tables() as $name => $names) {
+                $owners += array_fill_keys($names, $name);
+            }
+        }
+        $owner = $owners[$table] ?? '';
+        $params['subsystem'] = $owner === tool_erdiagram\subsystems::LEFTOVERS ? '' : $owner;
     }
     if ($focus !== [$table]) {
         $params['tablenames'] = $table;
