@@ -59,6 +59,7 @@ if ($pluginfolder) {
     // With no plugin folder the diagram covers the core tables owned by the subsystem.
     $installxml = "$CFG->dirroot/lib/db/install.xml";
     $options['tables'] = tool_erdiagram\subsystems::get_tables()[$subsystem] ?? [];
+    $options['label'] = get_string('subsystemlabel', 'tool_erdiagram', $subsystem);
 }
 
 if ($installxml !== null) {
