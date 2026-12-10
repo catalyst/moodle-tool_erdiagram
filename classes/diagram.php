@@ -257,7 +257,7 @@ EOF;
                 }
 
                 if ($field->getType() == XMLDB_TYPE_INTEGER) {
-                    $reftable = $this->guess_reference($fieldname, $prefix, $knowntables);
+                    $reftable = $this->guess_reference($field, $prefix, $knowntables, $tablename);
                 }
 
                 $skip = $peripheral && !in_array($reftable, $componenttables);
@@ -424,7 +424,7 @@ EOF;
                 if ($field->getType() != XMLDB_TYPE_INTEGER || in_array($field->getName(), $explicit)) {
                     continue;
                 }
-                $target = $this->guess_reference($field->getName(), $prefix, $knowntables);
+                $target = $this->guess_reference($field, $prefix, $knowntables, $source);
                 if ($target !== $source && in_array($target, $focus)) {
                     $output .= "    $source -> $target [$implied];\n";
                     $externaltables[$source] = 1;
@@ -453,7 +453,7 @@ EOF;
             }
             foreach ($table->getFields() as $field) {
                 if ($field->getType() == XMLDB_TYPE_INTEGER) {
-                    $references[] = $this->guess_reference($field->getName(), $prefix, $knowntables);
+                    $references[] = $this->guess_reference($field, $prefix, $knowntables, $name);
                 }
             }
             if (in_array($name, $focus)) {
@@ -467,6 +467,9 @@ EOF;
         }
         return array_unique($linked);
     }
+
+    /** @var string[] Integer columns which are never references even if a table has that name. */
+    private const NOT_REFERENCES = ['version'];
 
     /** @var string[] Column names that always refer to a particular table. */
     private const KNOWN_COLUMNS = ['usermodified' => 'user', 'createdby' => 'user', 'modifiedby' => 'user'];
@@ -491,31 +494,52 @@ EOF;
      * Guess which table an integer column refers to from its name.
      *
      * Matches a well known column like 'usermodified', the table name itself ('course'), or a 'bookid' style column
-     * with an optional qualifier such as 'relateduserid' or 'useridfrom'. The table may be plural ('books'), and
-     * tables in the plugin's own namespace ('book_chapters') are preferred.
+     * with an optional qualifier such as 'relateduserid' or 'useridfrom'. The table may be plural ('books' or
+     * 'categories'), and tables in the same namespace as the table holding the column are preferred, so 'category' in
+     * 'course_request' refers to 'course_categories'.
      *
-     * @param string $fieldname
+     * @param \xmldb_field $field The integer column.
      * @param string $prefix Table name prefix of the plugin, e.g. 'book_'.
      * @param array $knowntables Table names which can be referred to, as keys.
+     * @param string $tablename The table holding the column.
      * @return string The referred table or an empty string if there is no match.
      */
-    private function guess_reference(string $fieldname, string $prefix, array $knowntables): string {
-        if ($fieldname === 'id') {
+    private function guess_reference(\xmldb_field $field, string $prefix, array $knowntables, string $tablename): string {
+        $fieldname = $field->getName();
+        if ($fieldname === 'id' || in_array($fieldname, self::NOT_REFERENCES)) {
             return '';
         }
+
+        // A column named after a table without an id suffix must be as wide as an id, to skip flags like 'completion'.
+        $stems = $field->getLength() >= 9 ? [$fieldname] : [];
+        $qualifiers = 'related|real|original|target|source|owner|from|to';
+        $suffixes = 'from|to|other|owner|old|new|original|source|target';
+        if (preg_match("/^(?:(?:$qualifiers))?(.+?)id(?:$suffixes)?$/", $fieldname, $matches)) {
+            $stems[] = $matches[1];
+        }
+
+        // Namespaces to look in, most specific first: the plugin prefix, the leading parts of the table name, then none.
+        $namespaces = [$prefix];
+        $parts = explode('_', $tablename);
+        for ($i = count($parts) - 1; $i >= 1; $i--) {
+            $namespaces[] = implode('_', array_slice($parts, 0, $i)) . '_';
+        }
+        $namespaces[] = '';
+        $namespaces = array_unique($namespaces);
 
         $candidates = [];
         if (isset(self::KNOWN_COLUMNS[$fieldname])) {
             $candidates[] = self::KNOWN_COLUMNS[$fieldname];
         }
-        $candidates[] = $prefix . $fieldname;
-        $candidates[] = $fieldname;
-
-        $qualifiers = 'related|real|original|target|source|owner|from|to';
-        $suffixes = 'from|to|other|owner|old|new|original|source|target';
-        if (preg_match("/^(?:(?:$qualifiers))?(.+?)id(?:$suffixes)?$/", $fieldname, $matches)) {
-            foreach ([$prefix . $matches[1], $prefix . $matches[1] . 's', $matches[1], $matches[1] . 's'] as $candidate) {
-                $candidates[] = $candidate;
+        foreach ($stems as $stem) {
+            $plurals = [$stem, $stem . 's', $stem . 'es'];
+            if (substr($stem, -1) === 'y') {
+                $plurals[] = substr($stem, 0, -1) . 'ies';
+            }
+            foreach ($namespaces as $namespace) {
+                foreach ($plurals as $name) {
+                    $candidates[] = $namespace . $name;
+                }
             }
         }
 
