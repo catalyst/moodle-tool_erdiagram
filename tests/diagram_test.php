@@ -176,6 +176,18 @@ final class diagram_test extends \advanced_testcase {
     }
 
     /**
+     * A group with a url makes its cluster title a link.
+     */
+    public function test_process_file_group_url(): void {
+        global $CFG;
+        $colours = subsystems::get_colours('tag');
+        $groups = ['Subsystem: tag' => ['tables' => ['tag'], 'colours' => $colours, 'url' => 'http://example.com/?s=tag&x=1']];
+        $options = ['fieldnames' => false, 'exclude' => '', 'tables' => ['tag'], 'groups' => $groups];
+        $output = (new diagram())->process_file($CFG->dirroot . '/lib/db/install.xml', '', $options);
+        $this->assertStringContainsString('URL="http://example.com/?s=tag&x=1";', $output);
+    }
+
+    /**
      * No two subsystems share a colour theme.
      */
     public function test_subsystem_colours_unique(): void {
