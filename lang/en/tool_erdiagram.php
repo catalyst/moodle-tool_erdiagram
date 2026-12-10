@@ -26,7 +26,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['browser'] = 'Subsystem browser';
+$string['browser'] = 'Subsystems';
 $string['diagram'] = 'Diagram';
 $string['excludetables'] = 'Exclude tables';
 $string['excludetables_help'] = 'A comma or line break separated list of searches. Any table whose name contains one of these is left out of the diagram, along with links to it.';
