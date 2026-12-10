@@ -9,3 +9,5 @@ jobs:
     secrets: inherit
     permissions:
       contents: write
+    with:
+      disable_release: true
