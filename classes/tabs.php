@@ -37,9 +37,9 @@ class tabs {
         $browserurl = new \moodle_url('/admin/tool/erdiagram/browser.php');
         $pluginsurl = new \moodle_url('/admin/tool/erdiagram/plugins.php');
         $tabs = [
-            new \tabobject('diagram', $diagramurl, get_string('diagram', 'tool_erdiagram')),
             new \tabobject('browser', $browserurl, get_string('browser', 'tool_erdiagram')),
             new \tabobject('plugins', $pluginsurl, get_string('plugins', 'tool_erdiagram')),
+            new \tabobject('diagram', $diagramurl, get_string('diagram', 'tool_erdiagram')),
         ];
         return $OUTPUT->tabtree($tabs, $current);
     }

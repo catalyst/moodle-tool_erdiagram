@@ -26,7 +26,7 @@ Choose what to draw:
   coloured cluster, with links to tables in other subsystems. Use `_leftovers` for the core tables in no subsystem.
 * **Table names** - show only these tables, one per line, along with the tables that link to them or from them.
 
-Other options are **Field names**, to also show the fields, and **Exclude tables**, a list of searches where any table whose
+Other options are **Field names**, on by default, which shows the fields, and **Exclude tables**, a list of searches where any table whose
 name contains one is left out along with the links to it.
 
 In the diagram, click a table name to focus on that table, and click it again to remove the focus. Clicking a core table

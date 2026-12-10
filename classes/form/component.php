@@ -50,6 +50,7 @@ class component extends moodleform {
 
         $mform->addElement('advcheckbox', 'fieldnames', 'Field Names');
         $mform->setType('fieldnames', PARAM_BOOL);
+        $mform->setDefault('fieldnames', 1);
 
         $mform->addElement('textarea', 'exclude', get_string('excludetables', 'tool_erdiagram'), ['rows' => 3, 'cols' => 40]);
         $mform->setType('exclude', PARAM_TEXT);

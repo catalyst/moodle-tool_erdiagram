@@ -10,6 +10,7 @@
 
 - Add Subsystems and Plugins pages, with tabs and an admin menu category, listing core tables by owning subsystem and core plugins by type, each linking to its diagram.
 - Diagram a core subsystem, or several at once, each in its own coloured cluster, and diagram a plugin by component name using the plugin parameter, with its own colours.
+- Show field names in diagrams by default.
 - Add a table names field to focus on tables and the tables linked to them, with clickable table names and subsystem titles.
 - Improve implied link detection and link to core tables outside the diagram.
 
