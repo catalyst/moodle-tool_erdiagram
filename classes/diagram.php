@@ -61,8 +61,8 @@ digraph component {
     ];
     edge [
         fontname="Helvetica,Arial,sans-serif",
-        arrowhead=vee,
         arrowsize=0.6,
+        arrowhead=vee,
         minlen=3
     ]
     graph [
@@ -90,6 +90,11 @@ EOF;
             $componenttables[] = $table->getName();
         }
         $componenttablenodes = '';
+        $knowntables = array_flip(array_merge(
+            $componenttables,
+            array_map(fn($table) => $table->getName(), $xmldbstructure->getTables()),
+            $this->get_core_tablenames()
+        ));
 
         foreach ($tables as $table) {
             $tablename = $table->getName();
@@ -187,10 +192,8 @@ EOF;
             // Now lets detect fields which look like they should have links but do not.
             // These columns must:
             // * Be an int column
-            // * Have a name which matches another table exactly
-            // * Or match another table with the 'id' suffix.
+            // * Have a name which looks like a reference to a plugin or core table, see guess_reference().
             foreach ($table->getFields() as $field) {
-                $fieldtype = $this->get_field_type($field->getType());
                 $fieldname = $field->getName();
                 $reftable = '';
 
@@ -199,36 +202,25 @@ EOF;
                     continue;
                 }
 
-                if (!empty($componenttables[$fieldname])) {
-                    // Match column 'book' -> table 'book:id'.
-                    $reftable = $fieldname;
-                } else if (!empty($componenttables[$prefix . '_' . $fieldname])) {
-                    // Match column 'discussion' -> table 'forum_discussion:id'.
-                    $reftable = $prefix . '_' . $fieldname;
-                } else if ($fieldname !== 'id' && substr($fieldname, -2) == 'id') {
-                    // Match column 'bookid' -> table 'book:id'.
-                    if (in_array(substr($fieldname, 0, -2), $componenttables)) {
-                        $reftable = substr($fieldname, 0, -2);
-                    }
+                if ($field->getType() == XMLDB_TYPE_INTEGER) {
+                    $reftable = $this->guess_reference($fieldname, $prefix, $knowntables);
+                }
 
-                    // Match column 'bookid' -> table 'books:id'.
-                    if (in_array(substr($fieldname, 0, -2) . 's', $componenttables)) {
-                        $reftable = substr($fieldname, 0, -2) . 's';
-                    }
-
-                    // Match column 'postid' -> table 'forum_posts:id'.
-                    if (in_array($prefix . substr($fieldname, 0, -2) . 's', $componenttables)) {
-                        $reftable = $prefix . substr($fieldname, 0, -2) . 's';
-                    }
+                if ($reftable === $tablename || $this->is_excluded($reftable)) {
+                    continue;
                 }
 
                 if ($reftable) {
                     $style = 'label="implied", style="dashed", color="#666666" fontsize=9';
-                    if ($options['fieldnames']) {
-                        $output .= "    $tablename:out$fieldname -> $reftable:inid[$style];\n";
+                    $source = $options['fieldnames'] ? "$tablename:out$fieldname" : $tablename;
+                    if (in_array($reftable, $componenttables)) {
+                        $target = $options['fieldnames'] ? "$reftable:inid" : $reftable;
                     } else {
-                        $output .= "    $tablename -> {$reftable}[$style];\n";
+                        // The table is not in the diagram so show it as an external table.
+                        $externaltables[$reftable] = 1;
+                        $target = $reftable;
                     }
+                    $output .= "    $source -> {$target}[$style];\n";
                 }
             }
         }
@@ -286,6 +278,65 @@ EOF;
 
         $output .= "}\n";
         return $output;
+    }
+
+    /** @var string[] Column names that always refer to a particular table. */
+    private const KNOWN_COLUMNS = ['usermodified' => 'user', 'createdby' => 'user', 'modifiedby' => 'user'];
+
+    /**
+     * Names of all the core tables, which any plugin table may refer to.
+     *
+     * @return string[]
+     */
+    private function get_core_tablenames(): array {
+        global $CFG;
+        static $names = null;
+        if ($names === null) {
+            $xmldbfile = new \xmldb_file($CFG->dirroot . '/lib/db/install.xml');
+            $xmldbfile->loadXMLStructure();
+            $names = array_map(fn($table) => $table->getName(), $xmldbfile->getStructure()->getTables());
+        }
+        return $names;
+    }
+
+    /**
+     * Guess which table an integer column refers to from its name.
+     *
+     * Matches a well known column like 'usermodified', the table name itself ('course'), or a 'bookid' style column
+     * with an optional qualifier such as 'relateduserid' or 'useridfrom'. The table may be plural ('books'), and
+     * tables in the plugin's own namespace ('book_chapters') are preferred.
+     *
+     * @param string $fieldname
+     * @param string $prefix Table name prefix of the plugin, e.g. 'book_'.
+     * @param array $knowntables Table names which can be referred to, as keys.
+     * @return string The referred table or an empty string if there is no match.
+     */
+    private function guess_reference(string $fieldname, string $prefix, array $knowntables): string {
+        if ($fieldname === 'id') {
+            return '';
+        }
+
+        $candidates = [];
+        if (isset(self::KNOWN_COLUMNS[$fieldname])) {
+            $candidates[] = self::KNOWN_COLUMNS[$fieldname];
+        }
+        $candidates[] = $prefix . $fieldname;
+        $candidates[] = $fieldname;
+
+        $qualifiers = 'related|real|original|target|source|owner|from|to';
+        $suffixes = 'from|to|other|owner|old|new|original|source|target';
+        if (preg_match("/^(?:(?:$qualifiers))?(.+?)id(?:$suffixes)?$/", $fieldname, $matches)) {
+            foreach ([$prefix . $matches[1], $prefix . $matches[1] . 's', $matches[1], $matches[1] . 's'] as $candidate) {
+                $candidates[] = $candidate;
+            }
+        }
+
+        foreach ($candidates as $candidate) {
+            if (isset($knowntables[$candidate])) {
+                return $candidate;
+            }
+        }
+        return '';
     }
 
     /**
