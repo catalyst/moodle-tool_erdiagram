@@ -26,9 +26,15 @@
 defined('MOODLE_INTERNAL') || die;
 
 if ($hassiteconfig) {
-    $ADMIN->add('development', new admin_externalpage(
+    $ADMIN->add('development', new admin_category('toolerdiagramcat', get_string('pluginname', 'tool_erdiagram')));
+    $ADMIN->add('toolerdiagramcat', new admin_externalpage(
         'toolerdiagram',
-        get_string('pluginname', 'tool_erdiagram'),
+        get_string('diagram', 'tool_erdiagram'),
         "$CFG->wwwroot/$CFG->admin/tool/erdiagram/"
     ));
+    $ADMIN->add('toolerdiagramcat', new admin_externalpage(
+        'toolerdiagrambrowser',
+        get_string('browser', 'tool_erdiagram'),
+        "$CFG->wwwroot/$CFG->admin/tool/erdiagram/browser.php"
+    ), 'toolerdiagram');
 }

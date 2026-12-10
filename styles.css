@@ -1,0 +1,19 @@
+.tool_erdiagram-tables {
+    columns: 15em;
+    margin: 0;
+    padding: 0;
+}
+
+.tool_erdiagram-tables li {
+    break-inside: avoid;
+}
+
+.tool_erdiagram-browser {
+    width: 100%;
+}
+
+.tool_erdiagram-browser td:first-child,
+.tool_erdiagram-browser th:first-child {
+    white-space: nowrap;
+    width: 1%;
+}

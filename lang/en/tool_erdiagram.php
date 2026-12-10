@@ -26,9 +26,15 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['browser'] = 'Subsystem browser';
+$string['diagram'] = 'Diagram';
 $string['excludetables'] = 'Exclude tables';
 $string['excludetables_help'] = 'A comma or line break separated list of searches. Any table whose name contains one of these is left out of the diagram, along with links to it.';
+$string['leftovers'] = 'Left overs';
 $string['pluginfolder']   = 'Plugin folder';
-$string['pluginfolder_help'] = 'Path to single plugin e.g. mod/label';
+$string['pluginfolder_help'] = 'Path to single plugin e.g. mod/label. Leave empty to diagram a core subsystem instead.';
 $string['pluginname'] = 'DB Entity Relationship Diagrams';
 $string['privacy:metadata'] = 'The DB Entity Relationship Diagrams plugin does not store any personal data.';
+$string['subsystem'] = 'Subsystem';
+$string['subsystem_help'] = 'Only used when the plugin folder is empty. Diagrams the core tables that belong to this subsystem, with links to tables in other subsystems.';
+$string['tables'] = 'Tables';

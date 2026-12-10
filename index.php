@@ -33,24 +33,38 @@ $PAGE->set_context(context_system::instance());
 $PAGE->set_url('/admin/tool/erdiagram');
 
 echo $OUTPUT->header();
+echo tool_erdiagram\tabs::render('diagram');
 
-$pluginfolder = optional_param('pluginfolder', '', PARAM_TEXT);
+$pluginfolder = optional_param('pluginfolder', null, PARAM_TEXT);
+$subsystem = optional_param('subsystem', '', PARAM_ALPHANUMEXT);
 $fieldnames = optional_param('fieldnames', 0, PARAM_BOOL);
 $exclude = optional_param('exclude', '', PARAM_TEXT);
 
 $mform = new tool_erdiagram\form\component(new moodle_url('/admin/tool/erdiagram/'), null, 'get');
-if ($pluginfolder !== '') {
-    $mform->set_data(['pluginfolder' => $pluginfolder, 'fieldnames' => $fieldnames, 'exclude' => $exclude]);
+if ($pluginfolder !== null) {
+    $mform->set_data([
+        'pluginfolder' => $pluginfolder,
+        'subsystem' => $subsystem,
+        'fieldnames' => $fieldnames,
+        'exclude' => $exclude,
+    ]);
 }
 $mform->display();
 
-if ($pluginfolder > '') {
+$options = ['fieldnames' => $fieldnames, 'exclude' => $exclude];
+$installxml = null;
+if ($pluginfolder) {
     $installxml = "$CFG->dirroot/$pluginfolder/db/install.xml";
+} else if ($subsystem !== '') {
+    // With no plugin folder the diagram covers the core tables owned by the subsystem.
+    $installxml = "$CFG->dirroot/lib/db/install.xml";
+    $options['tables'] = tool_erdiagram\subsystems::get_tables()[$subsystem] ?? [];
+}
+
+if ($installxml !== null) {
     if (file_exists($installxml)) {
-        $options['fieldnames'] = $fieldnames;
-        $options['exclude'] = $exclude;
         $diagram = new tool_erdiagram\diagram();
-        $output = $diagram->process_file($installxml, $pluginfolder, $options);
+        $output = $diagram->process_file($installxml, $pluginfolder ?? '', $options);
 
         $data = new stdClass();
         $data->source = $output;
