@@ -49,7 +49,8 @@ class subsystems {
         foreach ($tables as $tablename) {
             $owner = null;
             foreach ($subsystems as $subsystem) {
-                if ($tablename === $subsystem || strpos($tablename, $subsystem . '_') === 0) {
+                // A table named after the subsystem may be plural, e.g. 'messages' for 'message'.
+                if (in_array($tablename, [$subsystem, $subsystem . 's']) || strpos($tablename, $subsystem . '_') === 0) {
                     $owner = $subsystem;
                     break;
                 }
