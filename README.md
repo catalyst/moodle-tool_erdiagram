@@ -4,29 +4,49 @@
 
 ### Moodle ER Diagram Generator
 
-A proof of concept admin tool plugin created as part of the "Catathon" day
-at Catalyst EU (https://www.catalyst-eu.net/). 2nd November 2023
+Draws entity relationship diagrams of the Moodle database from the `db/install.xml` files of core and plugins.
+Created as a proof of concept at the "Catathon" day at Catalyst EU (https://www.catalyst-eu.net/), 2nd November 2023.
 
-Generate Mermaid ER (Entity Relationship) diagram markdown from plugin install.xml files
+## Requirements
 
-The form allows entry of the path to a plugin e.g. mod/label.
-The db/install.xml file will be opened and the xml converted to mermaid markdown.
-There is a checkbox to allow inclusion of Fields, type and comment for a more detailed/cluttered view.
+* Moodle 4.5 or later.
+* [Graphviz](https://graphviz.org/) installed on the server. The `dot` command is used to draw the diagrams, or set the
+  Moodle `pathtodot` setting to its location.
 
-Example for mod/wiki
+## Usage
 
-![image](https://github.com/catalyst/moodle-tool_erdiagram/assets/187449/06b2a83e-7ecb-414c-91bf-d39d37505b3c)
+The plugin adds an **ER Diagrams** category to Site administration > Development, with three pages.
 
-A preview is displayed and the markup can be copied for further viewing and manipulation at
+### Diagram
 
-https://mermaid.live/
+Choose what to draw:
 
-See also
+* **Plugin** - a component name such as `mod_book`. Its `db/install.xml` is drawn in a cluster coloured for that plugin.
+* **Subsystem** - leave the plugin empty and give one or more core subsystems, one per line. Each is drawn in its own
+  coloured cluster, with links to tables in other subsystems. Use `_leftovers` for the core tables in no subsystem.
+* **Table names** - show only these tables, one per line, along with the tables that link to them or from them.
 
-https://mermaid.js.org/
+Other options are **Field names**, to also show the fields, and **Exclude tables**, a list of searches where any table whose
+name contains one is left out along with the links to it.
 
-https://github.com/mermaid-js/mermaid
+In the diagram, click a table name to focus on that table, and click it again to remove the focus. Clicking a core table
+switches to the subsystem that owns it. Clicking a subsystem title shows the whole subsystem.
 
-https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams
+Relationships come from the foreign keys in the XMLDB files. Id columns with no foreign key, such as `userid` or
+`useridfrom`, are linked to the table they most likely refer to.
+
+The **Source** tab shows the Graphviz DOT source of the diagram.
+
+### Subsystems
+
+Lists the core tables by the core subsystem that owns them. Tables are matched to a subsystem by name, so `message_*`
+belongs to `message`, with a few exceptions and plural forms such as `grade_*` for `grades`. Tables that match no
+subsystem are listed as left overs. Each subsystem links to its diagram.
+
+### Plugins
+
+Lists the core plugins by plugin type with their number of tables, each linking to its diagram.
+
+## Links
 
 A full documentation of the Moodle database can be found at https://www.examulator.com/er/output/index.html
