@@ -36,7 +36,7 @@ class diagram {
      * https://mermaid.js.org/config/Tutorials.html
      *
      * @param  string $installxml //path to dbmxl file i.e. mod/label/db/install.xml
-     * @param  array $options //output option flags, plus optional 'tables' 'label' (group name) and 'colours' (pastel and strong)
+     * @param  array $options //options: fieldnames, exclude, optional tables and groups (label => tables, colours)
      * @return string $output //mermaid markdown @TODO change variable name
      */
     public function process_file(string $installxml, string $path, array $options) {
@@ -89,7 +89,24 @@ EOF;
         foreach ($tables as $table) {
             $componenttables[] = $table->getName();
         }
-        $componenttablenodes = '';
+        // Tables are drawn in clusters, by default a single one for the whole component.
+        $clusters = [['label' => 'Component tables', 'fill' => '#eeeeee', 'border' => '#eeeeee', 'nodes' => '']];
+        $clusterof = [];
+        foreach ($options['groups'] ?? [] as $label => $group) {
+            $clusters[] = [
+                'label' => $label,
+                'fill' => $group['colours']['pastel'],
+                'border' => $group['colours']['strong'],
+                'nodes' => '',
+            ];
+            foreach ($group['tables'] as $name) {
+                $clusterof[$name] ??= count($clusters) - 1;
+            }
+        }
+        if ($clusterof) {
+            array_shift($clusters);
+            $clusterof = array_map(fn($index) => $index - 1, $clusterof);
+        }
         $knowntables = array_flip(array_merge(
             $componenttables,
             array_map(fn($table) => $table->getName(), $xmldbstructure->getTables()),
@@ -98,7 +115,7 @@ EOF;
 
         foreach ($tables as $table) {
             $tablename = $table->getName();
-            $componenttablenodes .= "        \"$tablename\";\n";
+            $clusters[$clusterof[$tablename] ?? 0]['nodes'] .= "        \"$tablename\";\n";
 
             // Chunk for each table.
             $fields = '';
@@ -225,21 +242,21 @@ EOF;
             }
         }
 
-        $fillcolor = $options['colours']['pastel'] ?? '#eeeeee';
-        $bordercolor = $options['colours']['strong'] ?? '#eeeeee';
-        $grouplabel = addslashes($options['label'] ?? 'Component tables');
-        $output .= <<<EOF
+        foreach ($clusters as $index => $cluster) {
+            $grouplabel = addslashes($cluster['label']);
+            $output .= <<<EOF
 
-    subgraph cluster_component {
+    subgraph cluster_component$index {
         label="$grouplabel";
         style=filled;
-        fillcolor="$fillcolor";
-        color="$bordercolor";
+        fillcolor="{$cluster['fill']}";
+        color="{$cluster['border']}";
         penwidth=2;
-$componenttablenodes
+{$cluster['nodes']}
     }
 
 EOF;
+        }
 
         // Show external tables we discovered while linking.
         if ($externaltables) {

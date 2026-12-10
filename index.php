@@ -36,7 +36,7 @@ echo $OUTPUT->header();
 echo tool_erdiagram\tabs::render('diagram');
 
 $pluginfolder = optional_param('pluginfolder', null, PARAM_TEXT);
-$subsystem = optional_param('subsystem', '', PARAM_ALPHANUMEXT);
+$subsystem = optional_param('subsystem', '', PARAM_TEXT);
 $fieldnames = optional_param('fieldnames', 0, PARAM_BOOL);
 $exclude = optional_param('exclude', '', PARAM_TEXT);
 
@@ -55,12 +55,18 @@ $options = ['fieldnames' => $fieldnames, 'exclude' => $exclude];
 $installxml = null;
 if ($pluginfolder) {
     $installxml = "$CFG->dirroot/$pluginfolder/db/install.xml";
-} else if ($subsystem !== '') {
-    // With no plugin folder the diagram covers the core tables owned by the subsystem.
+} else if (($subsystems = preg_split('/\s+/', trim($subsystem), -1, PREG_SPLIT_NO_EMPTY))) {
+    // With no plugin folder the diagram covers the core tables owned by the subsystems, one per line.
     $installxml = "$CFG->dirroot/lib/db/install.xml";
-    $options['tables'] = tool_erdiagram\subsystems::get_tables()[$subsystem] ?? [];
-    $options['colours'] = tool_erdiagram\subsystems::get_colours($subsystem);
-    $options['label'] = get_string('subsystemlabel', 'tool_erdiagram', $subsystem);
+    $alltables = tool_erdiagram\subsystems::get_tables();
+    $options['tables'] = [];
+    $options['groups'] = [];
+    foreach ($subsystems as $name) {
+        $names = $alltables[$name] ?? [];
+        $options['tables'] = array_merge($options['tables'], $names);
+        $label = get_string('subsystemlabel', 'tool_erdiagram', $name);
+        $options['groups'][$label] = ['tables' => $names, 'colours' => tool_erdiagram\subsystems::get_colours($name)];
+    }
 }
 
 if ($installxml !== null) {

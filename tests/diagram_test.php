@@ -90,6 +90,27 @@ final class diagram_test extends \advanced_testcase {
     }
 
     /**
+     * Each group is drawn in its own cluster with its own colours.
+     */
+    public function test_process_file_groups(): void {
+        global $CFG;
+        $groups = [];
+        foreach (['message', 'tag'] as $name) {
+            $groups["Subsystem: $name"] = [
+                'tables' => subsystems::get_tables()[$name],
+                'colours' => subsystems::get_colours($name),
+            ];
+        }
+        $options = ['fieldnames' => false, 'exclude' => '', 'tables' => array_merge(...array_column($groups, 'tables')),
+            'groups' => $groups];
+        $output = (new diagram())->process_file($CFG->dirroot . '/lib/db/install.xml', '', $options);
+        $this->assertStringContainsString('label="Subsystem: message"', $output);
+        $this->assertStringContainsString('label="Subsystem: tag"', $output);
+        $this->assertStringNotContainsString('Component tables', $output);
+        $this->assertStringContainsString('color="' . subsystems::get_colours('tag')['strong'] . '"', $output);
+    }
+
+    /**
      * No two subsystems share a colour theme.
      */
     public function test_subsystem_colours_unique(): void {
