@@ -68,6 +68,29 @@ final class diagram_test extends \advanced_testcase {
     }
 
     /**
+     * The tables option limits the diagram to those tables.
+     */
+    public function test_process_file_tables_option(): void {
+        global $CFG;
+        $options = ['fieldnames' => true, 'exclude' => '', 'tables' => ['cohort']];
+        $output = (new diagram())->process_file($CFG->dirroot . '/lib/db/install.xml', '', $options);
+        $this->assertStringContainsString('cohort [', $output);
+        $this->assertStringNotContainsString('cohort_members [', $output);
+    }
+
+    /**
+     * Every core table is assigned to exactly one group.
+     */
+    public function test_subsystems_get_tables(): void {
+        $map = subsystems::get_tables();
+        $this->assertContains('cohort_members', $map['cohort']);
+        $this->assertContains('user_enrolments', $map['user']);
+        $this->assertContains('config', $map[subsystems::LEFTOVERS]);
+        $all = array_merge(...array_values($map));
+        $this->assertSame(count($all), count(array_unique($all)));
+    }
+
+    /**
      * Excluded tables are not drawn.
      */
     public function test_process_file_exclude(): void {

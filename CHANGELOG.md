@@ -1,5 +1,14 @@
 # Changelog
 
+## [2026121006] - 2026-12-10
+
+### Added
+
+- Add a page listing core tables by the subsystem that owns them, with any left over.
+- Add a subsystem field to the diagram form, accept an empty plugin folder, and link subsystems in the browser to their diagram.
+- Add tabs to switch between the diagram and subsystem browser pages.
+- Add an ER Diagrams category to the development admin menu containing the diagram and subsystem browser pages.
+
 ## [2026121005] - 2026-12-10
 
 ### Fixed

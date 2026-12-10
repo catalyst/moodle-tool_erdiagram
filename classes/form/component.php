@@ -40,6 +40,16 @@ class component extends moodleform {
         $mform->addHelpButton('pluginfolder', 'pluginfolder', 'tool_erdiagram');
         $mform->setType('pluginfolder', PARAM_TEXT);
 
+        $options = ['' => get_string('choosedots')];
+        foreach (array_keys(\tool_erdiagram\subsystems::get_tables()) as $subsystem) {
+            $options[$subsystem] = $subsystem === \tool_erdiagram\subsystems::LEFTOVERS
+                ? get_string('leftovers', 'tool_erdiagram')
+                : $subsystem;
+        }
+        $mform->addElement('select', 'subsystem', get_string('subsystem', 'tool_erdiagram'), $options);
+        $mform->addHelpButton('subsystem', 'subsystem', 'tool_erdiagram');
+        $mform->setType('subsystem', PARAM_ALPHANUMEXT);
+
         $mform->addElement('advcheckbox', 'fieldnames', 'Field Names');
         $mform->setType('fieldnames', PARAM_BOOL);
 

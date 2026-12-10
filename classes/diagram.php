@@ -36,7 +36,7 @@ class diagram {
      * https://mermaid.js.org/config/Tutorials.html
      *
      * @param  string $installxml //path to dbmxl file i.e. mod/label/db/install.xml
-     * @param  array $options //array containing output option flags
+     * @param  array $options //array containing output option flags, and optionally 'tables' to limit the tables drawn
      * @return string $output //mermaid markdown @TODO change variable name
      */
     public function process_file(string $installxml, string $path, array $options) {
@@ -79,7 +79,9 @@ EOF;
         $xmldbfile->loadXMLStructure();
 
         $xmldbstructure = $xmldbfile->getStructure();
-        $tables = array_filter($xmldbstructure->getTables(), fn($table) => !$this->is_excluded($table->getName()));
+        $only = $options['tables'] ?? null;
+        $tables = array_filter($xmldbstructure->getTables(), fn($table) => !$this->is_excluded($table->getName())
+            && ($only === null || in_array($table->getName(), $only)));
 
         $tablelinks = []; // Which fields in tables have explicit references?
         $externaltables = [];
