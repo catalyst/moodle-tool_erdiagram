@@ -36,7 +36,7 @@ class diagram {
      * https://mermaid.js.org/config/Tutorials.html
      *
      * @param  string $installxml //path to dbmxl file i.e. mod/label/db/install.xml
-     * @param  array $options //fieldnames, exclude and optional tables, focus, ownerof, component, focusurl, groups
+     * @param  array $options //fieldnames, exclude and optional tables, focus, ownerof, component, focusurl, groups, cluster
      * @return string $output //mermaid markdown @TODO change variable name
      */
     public function process_file(string $installxml, string $path, array $options) {
@@ -105,7 +105,14 @@ EOF;
             $componenttables[] = $table->getName();
         }
         // Tables are drawn in clusters, by default a single one for the whole component.
-        $clusters = [['label' => 'Component tables', 'fill' => '#eeeeee', 'border' => '#eeeeee', 'url' => '', 'nodes' => '']];
+        $main = $options['cluster'] ?? [];
+        $clusters = [[
+            'label' => $main['label'] ?? 'Component tables',
+            'fill' => $main['colours']['pastel'] ?? '#eeeeee',
+            'border' => $main['colours']['strong'] ?? '#eeeeee',
+            'url' => $main['url'] ?? '',
+            'nodes' => '',
+        ]];
         $clusterof = [];
         foreach ($options['groups'] ?? [] as $label => $group) {
             $clusters[] = [

@@ -8,6 +8,9 @@
 - Improve implied link detection for qualified id columns such as useridfrom, and link to core tables outside the diagram.
 - Assign tables with a plural subsystem name, such as messages, and tables named with the singular of a plural subsystem, such as grade_items for grades, to that subsystem, and the plural-named tables of a singular subsystem, such as groups_members for group.
 - Assign the completion, event, groupings, scale, notification, inbound message, infected file, blog post and user key tables to their subsystems.
+- Diagram a plugin by its component name using the plugin parameter, which replaces the plugin folder field. The pluginfolder parameter still works.
+- Colour each plugin's diagram cluster with its own colours, and label it with the component name.
+- Add a Plugins tab and admin page listing the core plugins by type, linking to their diagrams.
 - List subsystems without tables in the subsystem browser, showing none.
 - Draw tables linked to a focus or subsystem in the cluster of the subsystem that owns them, with their fields only if in a selected subsystem or folder.
 - Add a table names field to focus on tables and the tables they link to or from, and make table names in the diagram click to focus or unfocus, switching to the subsystem that owns the table, and make subsystem titles link to the whole subsystem.

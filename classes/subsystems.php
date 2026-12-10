@@ -109,9 +109,87 @@ class subsystems {
         }
         static $order = null;
         $order ??= array_flip(array_keys(self::get_tables()));
+        return self::colours_for_index($order[$subsystem] ?? count($order));
+    }
+
+    /**
+     * Colour theme of a plugin, unique to each plugin, based on its position in the sorted list of plugins.
+     *
+     * @param string $component Frankenstyle component name, e.g. 'mod_book'.
+     * @return string[] Hex colours: 'strong' for borders and 'pastel' for backgrounds.
+     */
+    public static function get_component_colours(string $component): array {
+        static $order = null;
+        if ($order === null) {
+            $components = [];
+            foreach (\core_component::get_plugin_types() as $type => $unused) {
+                foreach (array_keys(\core_component::get_plugin_list($type)) as $name) {
+                    $components[] = $type . '_' . $name;
+                }
+            }
+            sort($components);
+            $order = array_flip($components);
+        }
+        return self::colours_for_index($order[$component] ?? count($order));
+    }
+
+    /**
+     * The folder of a plugin relative to the Moodle root.
+     *
+     * @param string $component Frankenstyle component name, e.g. 'mod_book'.
+     * @return string|null e.g. 'mod/book', or null if there is no such plugin.
+     */
+    public static function get_plugin_folder(string $component): ?string {
+        global $CFG;
+        $dir = \core_component::get_component_directory($component);
+        if (!$dir || strpos($component, 'core_') === 0) {
+            return null;
+        }
+        return substr($dir, strlen($CFG->dirroot) + 1);
+    }
+
+    /**
+     * The component name of the plugin in a folder.
+     *
+     * @param string $folder Folder relative to the Moodle root, e.g. 'mod/book'.
+     * @return string|null e.g. 'mod_book', or null if no plugin is there.
+     */
+    public static function get_plugin_component(string $folder): ?string {
+        global $CFG;
+        $folder = trim($folder, '/');
+        foreach (\core_component::get_plugin_types() as $type => $unused) {
+            foreach (\core_component::get_plugin_list($type) as $name => $dir) {
+                if (substr($dir, strlen($CFG->dirroot) + 1) === $folder) {
+                    return $type . '_' . $name;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Colour theme of a plugin type, unique to each type, based on its position in the sorted list.
+     *
+     * @param string $type Plugin type, e.g. 'mod'.
+     * @return string[] Hex colours: 'strong' for borders and 'pastel' for backgrounds.
+     */
+    public static function get_type_colours(string $type): array {
+        static $order = null;
+        $types = array_keys(\core_component::get_plugin_types());
+        sort($types);
+        $order ??= array_flip($types);
+        return self::colours_for_index($order[$type] ?? count($order));
+    }
+
+    /**
+     * Colour theme for a position in a sorted list.
+     *
+     * @param int $index Position in the list.
+     * @return string[] Hex colours: 'strong' for borders and 'pastel' for backgrounds.
+     */
+    private static function colours_for_index(int $index): array {
         // The golden angle spreads consecutive indexes around the colour wheel, and cycling the lightness
-        // keeps hues that end up close together distinguishable. Each subsystem has its own index so none share.
-        $index = $order[$subsystem] ?? count($order);
+        // keeps hues that end up close together distinguishable. Each item has its own index so none share.
         // Hues 0-19 and 340-359 are avoided as saturated reds look harsh.
         $hue = 20 + (int) round(fmod($index * 137.508, 320));
         $lightness = [0.24, 0.2, 0.28][$index % 3];

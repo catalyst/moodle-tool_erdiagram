@@ -27,7 +27,7 @@ class tabs {
     /**
      * Render the page tabs.
      *
-     * @param string $current Id of the active tab, either 'diagram' or 'browser'.
+     * @param string $current Id of the active tab, 'diagram', 'browser' or 'plugins'.
      * @return string
      */
     public static function render(string $current): string {
@@ -35,9 +35,11 @@ class tabs {
 
         $diagramurl = new \moodle_url('/admin/tool/erdiagram/');
         $browserurl = new \moodle_url('/admin/tool/erdiagram/browser.php');
+        $pluginsurl = new \moodle_url('/admin/tool/erdiagram/plugins.php');
         $tabs = [
             new \tabobject('diagram', $diagramurl, get_string('diagram', 'tool_erdiagram')),
             new \tabobject('browser', $browserurl, get_string('browser', 'tool_erdiagram')),
+            new \tabobject('plugins', $pluginsurl, get_string('plugins', 'tool_erdiagram')),
         ];
         return $OUTPUT->tabtree($tabs, $current);
     }
