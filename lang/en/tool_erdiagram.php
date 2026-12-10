@@ -36,6 +36,6 @@ $string['pluginfolder_help'] = 'Path to single plugin e.g. mod/label. Leave empt
 $string['pluginname'] = 'DB Entity Relationship Diagrams';
 $string['privacy:metadata'] = 'The DB Entity Relationship Diagrams plugin does not store any personal data.';
 $string['subsystem'] = 'Subsystem';
-$string['subsystem_help'] = 'Only used when the plugin folder is empty. Diagrams the core tables that belong to this subsystem, with links to tables in other subsystems.';
+$string['subsystem_help'] = 'Only used when the plugin folder is empty. Diagrams the core tables that belong to these subsystems, one subsystem name per line, with links to tables in other subsystems. Use _leftovers for the tables not in any subsystem.';
 $string['subsystemlabel'] = 'Subsystem: {$a}';
 $string['tables'] = 'Tables';

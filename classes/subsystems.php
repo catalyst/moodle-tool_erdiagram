@@ -85,7 +85,7 @@ class subsystems {
         // keeps hues that end up close together distinguishable. Each subsystem has its own index so none share.
         $index = $order[$subsystem] ?? count($order);
         $hue = (int) round(fmod($index * 137.508, 360)) % 360;
-        $lightness = [0.4, 0.3, 0.5][$index % 3];
+        $lightness = [0.24, 0.2, 0.28][$index % 3];
         return ['strong' => self::hsl_to_hex($hue, 0.65, $lightness), 'pastel' => self::hsl_to_hex($hue, 0.7, 0.93)];
     }
 
