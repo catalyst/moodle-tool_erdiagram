@@ -36,7 +36,7 @@ class diagram {
      * https://mermaid.js.org/config/Tutorials.html
      *
      * @param  string $installxml //path to dbmxl file i.e. mod/label/db/install.xml
-     * @param  array $options //array containing output option flags, and optionally 'tables' to limit the tables drawn
+     * @param  array $options //output option flags, plus optional 'tables' and 'label' (group name)
      * @return string $output //mermaid markdown @TODO change variable name
      */
     public function process_file(string $installxml, string $path, array $options) {
@@ -225,10 +225,11 @@ EOF;
             }
         }
 
+        $grouplabel = addslashes($options['label'] ?? 'Component tables');
         $output .= <<<EOF
 
     subgraph cluster_component {
-        label="Component tables";
+        label="$grouplabel";
         style=filled;
 		color="#eeeeee";
 $componenttablenodes
