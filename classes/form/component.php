@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace tool_erdiagram\form;
 
 use moodleform;
@@ -29,7 +28,6 @@ use moodleform;
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class component extends moodleform {
-
     /**
      * Form definition
      */
@@ -61,5 +59,4 @@ class component extends moodleform {
         $this->_form->removeElement('sesskey');
         $this->_form->removeElement('_qf__' . $this->_formname);
     }
-
 }

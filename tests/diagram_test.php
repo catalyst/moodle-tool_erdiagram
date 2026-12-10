@@ -1,0 +1,66 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace tool_erdiagram;
+
+/**
+ * Tests for the diagram generator.
+ *
+ * @package     tool_erdiagram
+ * @copyright   Catalyst IT 2026
+ * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers      \tool_erdiagram\diagram
+ */
+final class diagram_test extends \advanced_testcase {
+    /**
+     * Generate the diagram for the core label module.
+     *
+     * @param array $options Option overrides.
+     * @return string
+     */
+    private function generate(array $options = []): string {
+        global $CFG;
+        $options += ['fieldnames' => true, 'exclude' => ''];
+        return (new diagram())->process_file($CFG->dirroot . '/mod/label/db/install.xml', 'mod/label', $options);
+    }
+
+    /**
+     * A dot graph containing the table and its fields is generated.
+     */
+    public function test_process_file(): void {
+        $output = $this->generate();
+        $this->assertStringContainsString('digraph component {', $output);
+        $this->assertStringContainsString('label [', $output);
+        $this->assertStringContainsString('port="outintro"', $output);
+    }
+
+    /**
+     * Field rows are omitted when fieldnames is off.
+     */
+    public function test_process_file_without_fieldnames(): void {
+        $output = $this->generate(['fieldnames' => false]);
+        $this->assertStringContainsString('label [', $output);
+        $this->assertStringNotContainsString('port="outintro"', $output);
+    }
+
+    /**
+     * Excluded tables are not drawn.
+     */
+    public function test_process_file_exclude(): void {
+        $output = $this->generate(['exclude' => 'label']);
+        $this->assertStringNotContainsString('label [', $output);
+    }
+}

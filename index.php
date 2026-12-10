@@ -56,7 +56,6 @@ if ($pluginfolder > '') {
         $data->source = $output;
         $data->html = tool_erdiagram\dot::generate($output);
         echo $OUTPUT->render_from_template('tool_erdiagram/tabs', $data);
-
     } else {
         $msg = 'File not found';
         \core\notification::add($msg, \core\notification::WARNING);
@@ -64,4 +63,3 @@ if ($pluginfolder > '') {
 }
 
 echo $OUTPUT->footer();
-

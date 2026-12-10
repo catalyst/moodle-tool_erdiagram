@@ -39,7 +39,7 @@ class diagram {
      * @param  array $options //array containing output option flags
      * @return string $output //mermaid markdown @TODO change variable name
      */
-    public function process_file (string $installxml, string $path, array $options) {
+    public function process_file(string $installxml, string $path, array $options) {
         $this->excludes = array_filter(array_map('trim', preg_split('/[,\r\n]+/', $options['exclude'] ?? '')), 'strlen');
 
         // TODO need to properly map from a path to a component.
@@ -118,13 +118,14 @@ EOF;
                         $namebg = 'bgcolor="#fff8cc" ';
                     }
                     $fields .=
-                        sprintf("            <tr><td %-30s align=\"left\">%-10s<td %s%-31s align=\"left\">%-26s</tr>\n",
-                        "port=\"in$fieldname\"",
-                        $fieldtype . '</td>',
-                        $namebg,
-                        "port=\"out$fieldname\"",
-                        $fieldname . '</td>');
-
+                        sprintf(
+                            "            <tr><td %-30s align=\"left\">%-10s<td %s%-31s align=\"left\">%-26s</tr>\n",
+                            "port=\"in$fieldname\"",
+                            $fieldtype . '</td>',
+                            $namebg,
+                            "port=\"out$fieldname\"",
+                            $fieldname . '</td>'
+                        );
                 }
             }
              $output .= <<<EOF
@@ -155,7 +156,7 @@ EOF;
                 if (!empty($reffields) && count($reffields) > 0) {
                     $tablelinks[] = "$tablename:{$fields[0]}";
 
-                    if (in_array($reftable, $componenttables) ) {
+                    if (in_array($reftable, $componenttables)) {
                         // Show a column link if the referenced table is also in the diagram.
                         if ($options['fieldnames']) {
                             if ($tablename == $reftable) {
@@ -183,9 +184,8 @@ EOF;
             // These columns must:
             // * Be an int column
             // * Have a name which matches another table exactly
-            // * Or match another table with the 'id' suffix
+            // * Or match another table with the 'id' suffix.
             foreach ($table->getFields() as $field) {
-
                 $fieldtype = $this->get_field_type($field->getType());
                 $fieldname = $field->getName();
                 $reftable = '';
@@ -198,12 +198,10 @@ EOF;
                 if (!empty($componenttables[$fieldname])) {
                     // Match column 'book' -> table 'book:id'.
                     $reftable = $fieldname;
-
-                } elseif (!empty($componenttables[$prefix . '_' . $fieldname])) {
+                } else if (!empty($componenttables[$prefix . '_' . $fieldname])) {
                     // Match column 'discussion' -> table 'forum_discussion:id'.
                     $reftable = $prefix . '_' . $fieldname;
-
-                } elseif ($fieldname !== 'id' && substr($fieldname, -2) == 'id') {
+                } else if ($fieldname !== 'id' && substr($fieldname, -2) == 'id') {
                     // Match column 'bookid' -> table 'book:id'.
                     if (in_array(substr($fieldname, 0, -2), $componenttables)) {
                         $reftable = substr($fieldname, 0, -2);
@@ -221,7 +219,8 @@ EOF;
                 }
 
                 if ($reftable) {
-                    $output .= "    $tablename:out$fieldname -> $reftable:inid[label=\"implied\", style=\"dashed\", color=\"#666666\" fontsize=9];\n";
+                    $style = 'label="implied", style="dashed", color="#666666" fontsize=9';
+                    $output .= "    $tablename:out$fieldname -> $reftable:inid[$style];\n";
                 }
             }
         }
@@ -239,7 +238,6 @@ EOF;
 
         // Show external tables we discovered while linking.
         if ($externaltables) {
-
             $output .= <<<EOF
 
     comment="Now all of the external tables"
@@ -347,6 +345,7 @@ EOF;
                 break;
             case XMLDB_TYPE_DATETIME:
                 $typename = 'datetime';
+                break;
             default:
             case XMLDB_TYPE_TEXT:
                 $typename = 'text';
@@ -354,6 +353,4 @@ EOF;
         }
         return $typename;
     }
-
 }
-

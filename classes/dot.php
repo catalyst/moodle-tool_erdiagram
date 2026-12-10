@@ -25,7 +25,6 @@ namespace tool_erdiagram;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class dot {
-
     /**
      * Generate image according to DOT script. This function will spawn a process
      * with "dot" command and pipe the "dot_script" to it and pipe out the
@@ -85,5 +84,4 @@ class dot {
 
         throw new \Exception("failed to execute cmd \"$cmd\"");
     }
-
 }

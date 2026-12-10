@@ -26,9 +26,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['pluginname'] = 'DB Entity Relationship Diagrams';
-$string['pluginfolder']   = 'Plugin folder';
-$string['pluginfolder_help'] = 'Path to single plugin e.g. mod/label';
 $string['excludetables'] = 'Exclude tables';
 $string['excludetables_help'] = 'A comma or line break separated list of searches. Any table whose name contains one of these is left out of the diagram, along with links to it.';
-
+$string['pluginfolder']   = 'Plugin folder';
+$string['pluginfolder_help'] = 'Path to single plugin e.g. mod/label';
+$string['pluginname'] = 'DB Entity Relationship Diagrams';
+$string['privacy:metadata'] = 'The DB Entity Relationship Diagrams plugin does not store any personal data.';
