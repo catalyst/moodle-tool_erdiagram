@@ -189,11 +189,7 @@ if ($installxml !== null) {
     if (file_exists($installxml)) {
         $diagram = new tool_erdiagram\diagram();
         $output = $diagram->process_file($installxml, $pluginfolder, $options);
-
-        $data = new stdClass();
-        $data->source = $output;
-        $data->html = tool_erdiagram\dot::generate($output);
-        echo $OUTPUT->render_from_template('tool_erdiagram/tabs', $data);
+        echo tool_erdiagram\dot::generate($output);
     } else {
         $msg = 'File not found';
         \core\notification::add($msg, \core\notification::WARNING);
