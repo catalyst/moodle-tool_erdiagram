@@ -1,11 +1,12 @@
 .tool_erdiagram-tables {
-    columns: 15em;
+    columns: 17em;
     margin: 0;
-    padding: 0;
+    padding-left: 1em;
 }
 
 .tool_erdiagram-tables li {
     break-inside: avoid;
+    list-style-position: inside;
 }
 
 .tool_erdiagram-browser {
