@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026121003] - 2026-12-10
+
+### Changed
+
+- Skip the Moodle Marketplace release in CI.
+
 ## [2026121002] - 2026-12-10
 
 ### Fixed
